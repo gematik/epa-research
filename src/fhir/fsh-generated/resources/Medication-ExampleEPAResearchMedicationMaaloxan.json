@@ -21,21 +21,6 @@
   },
   "extension": [
     {
-      "url": "https://gematik.de/fhir/epa-medication/StructureDefinition/medication-id-vaccine-extension",
-      "valueBoolean": false
-    },
-    {
-      "url": "https://gematik.de/fhir/epa-medication/StructureDefinition/drug-category-extension",
-      "valueCoding": {
-        "system": "https://gematik.de/fhir/epa-medication/CodeSystem/epa-drug-category-cs",
-        "code": "00"
-      }
-    },
-    {
-      "url": "http://fhir.de/StructureDefinition/normgroesse",
-      "valueCode": "N1"
-    },
-    {
       "url": "https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-type-extension",
       "valueCoding": {
         "system": "http://snomed.info/sct",
@@ -58,9 +43,6 @@
       }
     ]
   },
-  "manufacturer": {
-    "display": "Sanofi-Aventis Deutschland GmbH"
-  },
   "form": {
     "coding": [
       {
@@ -74,20 +56,6 @@
         "display": "Chewable tablet"
       }
     ]
-  },
-  "amount": {
-    "numerator": {
-      "value": 30,
-      "unit": "Tabletten",
-      "system": "http://unitsofmeasure.org",
-      "code": "{Tabletten}"
-    },
-    "denominator": {
-      "value": 1,
-      "unit": "Package",
-      "system": "http://unitsofmeasure.org",
-      "code": "{Package}"
-    }
   },
   "ingredient": [
     {
@@ -141,8 +109,24 @@
       }
     }
   ],
+  "manufacturer": {
+    "display": "Sanofi-Aventis Deutschland GmbH"
+  },
+  "amount": {
+    "numerator": {
+      "value": 30,
+      "unit": "Tabletten",
+      "system": "http://unitsofmeasure.org",
+      "code": "{Tabletten}"
+    },
+    "denominator": {
+      "value": 1,
+      "unit": "Package",
+      "system": "http://unitsofmeasure.org",
+      "code": "{Package}"
+    }
+  },
   "batch": {
-    "lotNumber": "LOT-2024-A0042",
-    "expirationDate": "2026-12-31"
+    "lotNumber": "LOT-2024-A0042"
   }
 }

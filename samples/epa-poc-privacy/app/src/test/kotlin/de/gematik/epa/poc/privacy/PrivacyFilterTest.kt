@@ -25,8 +25,10 @@ import org.hl7.fhir.r4.model.BooleanType
 import org.hl7.fhir.r4.model.CodeType
 import org.hl7.fhir.r4.model.CodeableConcept
 import org.hl7.fhir.r4.model.Coding
+import org.hl7.fhir.r4.model.ElementDefinition
 import org.hl7.fhir.r4.model.Extension
 import org.hl7.fhir.r4.model.HumanName
+import org.hl7.fhir.r4.model.IdType
 import org.hl7.fhir.r4.model.Identifier
 import org.hl7.fhir.r4.model.Medication
 import org.hl7.fhir.r4.model.MedicationDispense
@@ -43,10 +45,13 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import java.math.BigDecimal
 
 private const val ATC = "http://fhir.de/CodeSystem/bfarm/atc"
 private const val PZN = "http://fhir.de/CodeSystem/ifa/pzn"
 private const val ASK = "http://fhir.de/CodeSystem/ask"
+private const val EDQM = "http://standardterms.edqm.eu"
+private const val SNOMED = "http://snomed.info/sct"
 private const val KVID = "http://fhir.de/sid/gkv/kvid-10"
 
 /**
@@ -111,6 +116,30 @@ class PrivacyFilterTest {
         }
 
         @Test
+        fun `removes the version from the resource id as well as from meta`() {
+            val medication = Medication()
+            medication.setIdElement(IdType("Medication", "maaloxan", "3"))
+            medication.meta.versionId = "3"
+
+            val filtered = filterWithResearchProfile(medication).resource as Medication
+
+            assertFalse(filtered.meta.hasVersionId())
+            assertFalse(FhirContextR4.newJsonParser().encodeResourceToString(filtered).contains("versionId"))
+        }
+
+        @Test
+        fun `removes a single backbone element and keeps its siblings`() {
+            val request = MedicationRequest()
+            request.dispenseRequest.initialFill.quantity.value = BigDecimal.ONE
+            request.dispenseRequest.quantity.value = BigDecimal.ONE
+
+            val filtered = filterWithResearchProfile(request).resource as MedicationRequest
+
+            assertFalse(filtered.dispenseRequest.hasInitialFill())
+            assertTrue(filtered.dispenseRequest.hasQuantity())
+        }
+
+        @Test
         fun `reports an absent element as not present instead of failing`() {
             val result = filterWithResearchProfile(Medication())
 
@@ -134,19 +163,38 @@ class PrivacyFilterTest {
     inner class RedactSlice {
 
         @Test
-        fun `removes only the codings of the redacted slice`() {
+        fun `keeps only the codings of the released code systems`() {
             val medication = Medication()
             medication.code.addCoding(Coding(PZN, "9717395", null))
             medication.code.addCoding(Coding(ATC, "A02AD10", null))
+            medication.code.addCoding(Coding(SNOMED, "781405001", null))
             medication.code.addCoding(Coding(ASK, "02250", null))
+            medication.form.addCoding(Coding(EDQM, "10219000", null)).addCoding(Coding(SNOMED, "66076007", null))
 
             val filtered = filterWithResearchProfile(medication).resource as Medication
 
             assertEquals(listOf(PZN, ASK), filtered.code.coding.map { it.system })
+            assertEquals(listOf(EDQM), filtered.form.coding.map { it.system })
         }
 
         @Test
-        fun `removes the slice in every ingredient`() {
+        fun `a closed slicing removes the entries that fit none of its slices`() {
+            val profile = profileOf(
+                "Medication",
+                element("Medication.code.coding") { slicing.rules = ElementDefinition.SlicingRules.CLOSED },
+                element("Medication.code.coding:pzn"),
+                element("Medication.code.coding:pzn.system") { fixed = UriType(PZN) },
+            )
+            val medication = Medication()
+            medication.code.addCoding(Coding(ASK, "02250", null)).addCoding(Coding(PZN, "9717395", null))
+
+            val filtered = PrivacyFilter(profile, testPseudonymizer).filter(medication).resource as Medication
+
+            assertEquals(listOf(PZN), filtered.code.coding.map { it.system })
+        }
+
+        @Test
+        fun `keeps only the released codings in every ingredient`() {
             val medication = Medication()
             repeat(2) {
                 medication.addIngredient().itemCodeableConcept
@@ -157,6 +205,17 @@ class PrivacyFilterTest {
             val filtered = filterWithResearchProfile(medication).resource as Medication
 
             assertEquals(listOf(listOf(ASK), listOf(ASK)), filtered.ingredient.map { i -> i.itemCodeableConcept.coding.map { it.system } })
+        }
+
+        @Test
+        fun `removes the identifier of a referenced ingredient and keeps the reference`() {
+            val medication = Medication()
+            medication.addIngredient().item = Reference("#wirkstoff").setIdentifier(Identifier().setValue("6E36794F"))
+
+            val filtered = filterWithResearchProfile(medication).resource as Medication
+
+            assertEquals("#wirkstoff", filtered.ingredientFirstRep.itemReference.reference)
+            assertFalse(filtered.ingredientFirstRep.itemReference.hasIdentifier())
         }
 
         @Test
@@ -207,12 +266,17 @@ class PrivacyFilterTest {
             assertEquals(MedicationRequest.MedicationRequestStatus.UNKNOWN, filtered.status)
         }
 
+        private val anonymizedPerformer = profileOf(
+            "MedicationDispense",
+            element("MedicationDispense.performer.actor.display", label = privacyLabel("ANONY", StringType("ANONYMIZED"))),
+        )
+
         @Test
         fun `replaces a string with the placeholder string`() {
             val dispense = MedicationDispense()
             dispense.addPerformer().actor = Reference().setDisplay("gematik Apotheke")
 
-            val filtered = filterWithResearchProfile(dispense).resource as MedicationDispense
+            val filtered = PrivacyFilter(anonymizedPerformer, testPseudonymizer).filter(dispense).resource as MedicationDispense
 
             assertEquals("ANONYMIZED", filtered.performerFirstRep.actor.display)
         }
@@ -222,15 +286,14 @@ class PrivacyFilterTest {
             val dispense = MedicationDispense()
             dispense.addPerformer().actor = Reference("Organization/1")
 
-            val filtered = filterWithResearchProfile(dispense).resource as MedicationDispense
+            val filtered = PrivacyFilter(anonymizedPerformer, testPseudonymizer).filter(dispense).resource as MedicationDispense
 
             assertEquals("ANONYMIZED", filtered.performerFirstRep.actor.display)
-            assertEquals(MedicationDispense.MedicationDispenseStatus.UNKNOWN, filtered.status)
         }
 
         @Test
         fun `does not invent a parent element to hold the placeholder`() {
-            val filtered = filterWithResearchProfile(MedicationDispense()).resource as MedicationDispense
+            val filtered = PrivacyFilter(anonymizedPerformer, testPseudonymizer).filter(MedicationDispense()).resource as MedicationDispense
 
             assertFalse(filtered.hasPerformer())
         }
@@ -356,6 +419,21 @@ class PrivacyFilterTest {
             val filtered = PrivacyFilter(profile, testPseudonymizer).filter(request).resource as MedicationRequest
 
             assertEquals(listOf(declared), filtered.dosageInstructionFirstRep.extension.map { it.url })
+        }
+
+        @Test
+        fun `drops a forbidden sub-extension of a declared extension and keeps its siblings`() {
+            val request = MedicationRequest()
+            request.addExtension(
+                Extension(declared).apply {
+                    addExtension("indicator", BooleanType(true))
+                    addExtension("id", Identifier().setSystem("urn:ietf:rfc:3986").setValue("urn:uuid:24e2e10d"))
+                },
+            )
+
+            val filtered = filterWithResearchProfile(request).resource as MedicationRequest
+
+            assertEquals(listOf("indicator"), filtered.extension.single().extension.map { it.url })
         }
 
         @Test

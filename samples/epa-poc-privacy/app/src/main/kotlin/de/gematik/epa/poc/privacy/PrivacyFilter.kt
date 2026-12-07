@@ -77,7 +77,8 @@ typealias ResearchProfileLookup = (Resource) -> StructureDefinition?
 /**
  * Turns a resource into its pseudonymised counterpart as described by a research profile:
  * every element carrying a privacy label is redacted, anonymised or pseudonymised, elements
- * the profile forbids (`max = 0`) are removed, and extensions the profile does not declare are dropped.
+ * the profile forbids (`max = 0`) are removed, entries of a closed slicing that fit none of its
+ * slices are removed, and extensions the profile does not declare are dropped.
  * Contained resources are filtered like standalone ones, by the research profile for their resource type.
  *
  * Only the profile's differential is read, so the research profiles must state all of their
@@ -138,6 +139,7 @@ class PrivacyFilter(
     }
 
     private fun ruleFor(element: ElementDefinition): Rule? {
+        if (element.isClosedSlicing()) return closedSlicingRuleFor(element)
         val label = element.getExtensionByUrl(PRIVACY_LABEL_EXTENSION_URL)
         val method = when {
             label != null -> methodOf(label, element)
@@ -152,6 +154,20 @@ class PrivacyFilter(
         return Rule(element.id, method, ElementPath.of(element, profile), dummyValue)
     }
 
+    /** A closed slicing is how a profile admits e.g. codings of named code systems only; every other entry goes. */
+    private fun closedSlicingRuleFor(element: ElementDefinition): Rule {
+        val slices = profile.differential.element
+            .filter { it.sliceName != null && it.id == "${element.id}:${it.sliceName}" && it.max != "0" }
+            .map { ElementPath.of(it, profile) }
+        return Rule(element.id, PrivacyFilterMethod.Redact, ElementPath.of(element, profile), null) { value ->
+            slices.any { it.lastStepAdmits(value) }
+        }
+    }
+
+    private fun ElementDefinition.isClosedSlicing(): Boolean =
+        hasSlicing() && slicing.rules == ElementDefinition.SlicingRules.CLOSED && sliceName == null &&
+            path.substringAfterLast('.') !in EXTENSION_PROPERTIES
+
     private fun methodOf(label: Extension, element: ElementDefinition): PrivacyFilterMethod {
         val policy = (label.getExtensionByUrl("obligationPolicy")?.value as? Coding)?.code
         return PrivacyFilterMethod.entries.find { it.obligationPolicy == policy }
@@ -163,6 +179,8 @@ class PrivacyFilter(
         val method: PrivacyFilterMethod,
         private val path: ElementPath,
         private val dummyValue: Type?,
+        /** Values the rule leaves alone although they sit on its path; only a closed slicing has any. */
+        private val admitted: (Base) -> Boolean = { false },
     ) {
         fun apply(resource: Resource): PrivacyFilterLogEntry =
             try {
@@ -180,7 +198,7 @@ class PrivacyFilter(
             }
 
         private fun redactIn(resource: Resource): Int =
-            path.find(resource).onEach { it.parent.removeValue(it.property, it.value) }.size
+            path.find(resource).filterNot { admitted(it.value) }.onEach { it.parent.removeValue(it.property, it.value) }.size
 
         /**
          * Writes the placeholder wherever the parent element exists, also when the element itself
@@ -233,6 +251,8 @@ class PrivacyFilter(
         val sourceProfiles = meta.profile.map { Coding(SYSTEM_SOURCE_PROFILE, it.value, null) }
         meta.tag = meta.tag.filter { it.system != SYSTEM_SOURCE_PROFILE } + sourceProfiles
         meta.profile = listOf(CanonicalType(profile.url))
+        // HAPI also keeps the version in the resource id and writes it back as meta.versionId when encoding.
+        if (!meta.hasVersionId()) resource.idElement = resource.idElement.toVersionless()
         // FHIR forbids security labels on contained resources (dom-5); the container's label covers them.
         if (!isContained && meta.security.none { it.system == SYSTEM_PSEUDED && it.code == CODE_PSEUDED }) {
             meta.addSecurity(SYSTEM_PSEUDED, CODE_PSEUDED, "pseudonymized")
@@ -247,7 +267,13 @@ class PrivacyFilter(
 /** HAPI lists a choice element as `item` but removes and sets it as `item[x]`. */
 private fun Base.declaredName(property: String): String = getNamedProperty(property).name
 
-private fun Base.removeValue(property: String, value: Base) = removeChild(declaredName(property), value)
+private fun Base.removeValue(property: String, value: Base) {
+    val name = declaredName(property)
+    removeChild(name, value)
+    // HAPI's removeChild leaves single-valued backbone elements in place (e.g. dispenseRequest.initialFill).
+    val remaining = getNamedProperty(name)
+    if (remaining.maxCardinality == 1 && remaining.hasValues()) setProperty(name, null)
+}
 
 /** Read from the typed accessors because `children()` omits `extension` on HAPI's BackboneType (e.g. Dosage). */
 private fun Base.extensionLists(): Map<String, MutableList<Extension>> = buildMap {

@@ -1,6 +1,6 @@
 
 
-Version: 1.1.2 (ePA Pre-Release 3.1.0)
+Version: 1.1.3 (ePA Pre-Release 3.1.0)
 
 Veröffentlichung vom 13.11.2026
 
@@ -44,6 +44,7 @@ Ein P-Profil bildet das Profil der zu pseudonymisierenden FHIR-Ressource mit fol
 - falls benötigt: Änderungen von Kardinalitäten
 - Privacy Label Extensions an den `ElementDefinition`s der zu bearbeitenden FHIR-Elemente.
 - explizite Slice-Deklarationen jener Extensions, die in der pseudonymisierten Instanz erhalten bleiben sollen. Extensions ohne entsprechende Slice-Deklaration werden bei der Pseudonymisierung verworfen (siehe Abschnitt "[Anwendung](#anwendung-eines-pseudonymisierungs-profils)").
+- geschlossene Slicings (`slicing.rules = closed`) für Elemente, von denen nur bestimmte Einträge erhalten bleiben sollen, z. B. Kodierungen aus bestimmten CodeSystems.
 
 Zusätzlich wird in der pseudonymisierten Instanz (zur Laufzeit, nicht durch das P-Profil selbst) ein Security Label als Metadatum gesetzt — siehe Abschnitt "[Security Label](#security-label)".
 
@@ -165,6 +166,8 @@ Meta-Header der pseudonymisierten FHIR-Ressource-Instanz
 ```
 
 Extensions, die nicht als Teil des P-Profils spezifiziert sind, müssen aus der Instanz entfernt werden. Das gilt für Extensions an allen Elementen der Instanz, nicht nur auf Ebene der Ressource.
+
+Elemente mit geschlossenem Slicing (`slicing.rules = closed`) dürfen nur Einträge enthalten, die einem nicht ausgeschlossenen Slice des P-Profils entsprechen; alle übrigen Einträge sind zu entfernen. So bleiben z. B. bei `Medication.code.coding` nur Kodierungen aus den im P-Profil genannten CodeSystems erhalten.
 
 Enthaltene Ressourcen (`contained`) werden wie eigenständige Instanzen behandelt: Das P-Profil einer enthaltenen Ressource wird wie oben beschrieben anhand ihres Quell-Profils bzw. ihres Ressourcen-Typs ermittelt; das P-Profil der umgebenden Ressource gibt es nicht vor. Sie erhält ebenfalls `meta.profile` und den Meta-Tag mit dem ursprünglichen Profil, jedoch kein Security Label, da FHIR Security Labels an enthaltenen Ressourcen nicht zulässt. Enthaltene Ressourcen, für deren Ressourcen-Typ kein P-Profil existiert oder die das P-Profil der umgebenden Ressource ausschließt (`contained` mit `max = 0`), dürfen nicht ausgeleitet werden.
 

@@ -81,7 +81,27 @@
                 <tbody>
                 
                     <tr>
+                        <td><code>MedicationDispense.meta.versionId</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
+                        <td><code>MedicationDispense.meta.lastUpdated</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
                         <td><code>MedicationDispense.meta.source</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
+                        <td><code>MedicationDispense.implicitRules</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
+                        <td><code>MedicationDispense.language</code></td>
                         <td class="INFO">Redact, 1 value(s)</td>
                     </tr>
                 
@@ -96,8 +116,33 @@
                     </tr>
                 
                     <tr>
+                        <td><code>MedicationDispense.identifier</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
+                        <td><code>MedicationDispense.partOf</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
                         <td><code>MedicationDispense.status</code></td>
                         <td class="INFO">Anonymize, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
+                        <td><code>MedicationDispense.statusReason[x]</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
+                        <td><code>MedicationDispense.category</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
+                        <td><code>MedicationDispense.medication[x]:medicationReference.identifier</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
                     </tr>
                 
                     <tr>
@@ -106,22 +151,47 @@
                     </tr>
                 
                     <tr>
-                        <td><code>MedicationDispense.performer.actor.reference</code></td>
+                        <td><code>MedicationDispense.context</code></td>
                         <td class="INFO">Redact, 1 value(s)</td>
                     </tr>
                 
                     <tr>
-                        <td><code>MedicationDispense.performer.actor.identifier</code></td>
+                        <td><code>MedicationDispense.supportingInformation</code></td>
                         <td class="INFO">Redact, 1 value(s)</td>
                     </tr>
                 
                     <tr>
-                        <td><code>MedicationDispense.performer.actor.display</code></td>
-                        <td class="INFO">Anonymize, 1 value(s)</td>
+                        <td><code>MedicationDispense.performer</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
                     </tr>
                 
                     <tr>
                         <td><code>MedicationDispense.location</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
+                        <td><code>MedicationDispense.authorizingPrescription</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
+                        <td><code>MedicationDispense.type</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
+                        <td><code>MedicationDispense.quantity</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
+                        <td><code>MedicationDispense.daysSupply</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
+                        <td><code>MedicationDispense.whenPrepared</code></td>
                         <td class="INFO">Redact, 1 value(s)</td>
                     </tr>
                 
@@ -151,7 +221,27 @@
                     </tr>
                 
                     <tr>
+                        <td><code>MedicationDispense.substitution.type</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
+                        <td><code>MedicationDispense.substitution.reason</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
                         <td><code>MedicationDispense.substitution.responsibleParty</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
+                        <td><code>MedicationDispense.detectedIssue</code></td>
+                        <td class="INFO">Redact, 1 value(s)</td>
+                    </tr>
+                
+                    <tr>
+                        <td><code>MedicationDispense.eventHistory</code></td>
                         <td class="INFO">Redact, 1 value(s)</td>
                     </tr>
                 
@@ -272,10 +362,17 @@ RuleSet: PrivacyLabelRedact
 Id: epa-research-medication-dispense
 Parent: MedicationDispense
 Title: "MedicationDispense-Profil für ePA-Forschungsdaten"
-Description: "Pseudonymisiertes Gegenstück zu EPAMedicationDispense für den ePA-Forschungsdatensatz. Patientenbezogene Referenzen werden pseudonymisiert; identifizierende Sub-Felder strukturell erhaltener Elemente werden anonymisiert oder entfernt; nur explizit deklarierte Extensions werden aus der Quellinstanz übernommen."
+Description: "Pseudonymisiertes Gegenstück zu EPAMedicationDispense für den ePA-Forschungsdatensatz. Übernommen werden nur die von der AG Pseudonymisierung zur Ausleitung freigegebenen Elemente; patientenbezogene Referenzen werden pseudonymisiert, alle übrigen Elemente entfernt; nur explizit deklarierte Extensions werden aus der Quellinstanz übernommen."
 
 * insert Meta
 * insert MetaSourceProfile
+
+// Only elements the AG Pseudonymisierung marked for export are passed on; every other element is removed.
+* implicitRules 0..0
+  * insert PrivacyLabelRedact
+
+* language 0..0
+  * insert PrivacyLabelRedact
 
 // The narrative repeats the content of the resource in free text, including what is redacted below.
 * text 0..0
@@ -285,10 +382,27 @@ Description: "Pseudonymisiertes Gegenstück zu EPAMedicationDispense für den eP
 * contained 0..0
   * insert PrivacyLabelRedact
 
+// The E-Rezept-ID in identifier is also known to practice, pharmacy and billing and would allow re-identification.
+* identifier 0..0
+  * insert PrivacyLabelRedact
+
+* partOf 0..0
+  * insert PrivacyLabelRedact
+
 // status ist 1..1 mit required binding — REDACT ist nicht möglich; der Platzhalter
 // muss ein gültiger Code aus medicationdispense-status sein.
 * status = #unknown
   * insert PrivacyLabelAnonymizeCode(unknown)
+
+* statusReason[x] 0..0
+  * insert PrivacyLabelRedact
+
+* category 0..0
+  * insert PrivacyLabelRedact
+
+// Released references carry the link only; an identifier next to it would be a business key of the target.
+* medicationReference.identifier 0..0
+  * insert PrivacyLabelRedact
 
 * subject
   * insert PrivacyLabelPseudonymize
@@ -296,17 +410,33 @@ Description: "Pseudonymisiertes Gegenstück zu EPAMedicationDispense für den eP
 * subject.display 0..0
   * insert PrivacyLabelRedact
 
-// performer is 1..1 in upstream EPAMedicationDispense — cannot be redacted to absence.
-// Approach 1 (leaf-level ANONY): keep the Reference structure, anonymize the
-// human-readable display, and redact the identifying sub-fields.
-* performer.actor.display = "ANONYMIZED"
-  * insert PrivacyLabelAnonymizeString(ANONYMIZED)
-* performer.actor.reference 0..0
+* context 0..0
   * insert PrivacyLabelRedact
-* performer.actor.identifier 0..0
+
+* supportingInformation 0..0
+  * insert PrivacyLabelRedact
+
+// performer is 1..1 in EPAMedicationDispense but 0..* in the R4 parent of this profile, so it can go entirely.
+* performer 0..0
   * insert PrivacyLabelRedact
 
 * location 0..0
+  * insert PrivacyLabelRedact
+
+// Not released until the AG Pseudonymisierung decides on linking dispensations to their prescription.
+* authorizingPrescription 0..0
+  * insert PrivacyLabelRedact
+
+* type 0..0
+  * insert PrivacyLabelRedact
+
+* quantity 0..0
+  * insert PrivacyLabelRedact
+
+* daysSupply 0..0
+  * insert PrivacyLabelRedact
+
+* whenPrepared 0..0
   * insert PrivacyLabelRedact
 
 * destination 0..0
@@ -324,7 +454,20 @@ Description: "Pseudonymisiertes Gegenstück zu EPAMedicationDispense für den eP
 * dosageInstruction.patientInstruction 0..0
   * insert PrivacyLabelRedact
 
+// substitution is released for the flag whether the dispensed medication was substituted only.
+* substitution.type 0..0
+  * insert PrivacyLabelRedact
+
+* substitution.reason 0..0
+  * insert PrivacyLabelRedact
+
 * substitution.responsibleParty 0..0
+  * insert PrivacyLabelRedact
+
+* detectedIssue 0..0
+  * insert PrivacyLabelRedact
+
+* eventHistory 0..0
   * insert PrivacyLabelRedact
 
 // Explicitly defined extension slices are copied; others are filtered out.
@@ -357,10 +500,15 @@ Description: "Full Maaloxan MedicationDispense — pre-redaction reference."
 
 // meta.source names the originating system and is therefore redacted.
 * meta.source = "https://apotheke.example/fhir"
+* meta.versionId = "1"
+* meta.lastUpdated = "2025-10-29T14:30:00+01:00"
+
+* implicitRules = "https://apotheke.example/fhir/implicit-rules"
+* language = #de-DE
 
 // The narrative restates redacted content and is therefore redacted as a whole.
 * text.status = #generated
-* text.div = "&lt;div xmlns=\"http://www.w3.org/1999/xhtml\"&gt;Abgabe Maaloxan an X110411319 durch gematik Apotheke: Morgens 1 Tablette einnehmen, mit etwas Wasser.&lt;/div&gt;"
+* text.div = "&lt;div xmlns=\"http://www.w3.org/1999/xhtml\" lang=\"de-DE\" xml:lang=\"de-DE\"&gt;Abgabe Maaloxan an X110411319 durch gematik Apotheke: Morgens 1 Tablette einnehmen, mit etwas Wasser.&lt;/div&gt;"
 
 // Explicitly defined extension slices are copied; others are filtered out.
 * extension[rxPrescriptionProcessIdentifier].valueIdentifier.value = "160.100.000.000.010.12_20251027"
@@ -371,14 +519,23 @@ Description: "Full Maaloxan MedicationDispense — pre-redaction reference."
 
 * identifier[RxOriginatorProcessIdentifier].value = "3a534e48-80e8-4bbb-a19e-43e83d6f3a3e_160.100.000.000.010.12"
 
+* partOf.display = "Botendienst vom 29.10.2025"
+
 * status = #completed
+* statusReasonCodeableConcept.text = "Teillieferung, Rest folgt"
+* category.text = "ambulante Abgabe"
 
 * medicationReference = Reference(ExampleEPAMedicationMaaloxan)
+* medicationReference.identifier.system = "https://gematik.de/fhir/epa-medication/sid/epa-medication-unique-identifier"
+* medicationReference.identifier.value = "6E36794F8327D7B96B74DC7E29FFCB49CC2CD859EBB58251DC1FB4456BEF92A9"
 
 * subject.reference = "Patient/12c0c2a4-71a2-4d49-9e6f-9b7a3b4f0d11"
 * subject.identifier.system = "http://fhir.de/sid/gkv/kvid-10"
 * subject.identifier.value = "X110411319"
 * subject.display = "Erika Mustermann"
+
+* context.display = "Beratungsgespräch in der Apotheke am 29.10.2025"
+* supportingInformation.display = "Medikationsanalyse vom 15.10.2025"
 
 * performer.actor.reference = "Organization/151f1697-7512-4e21-9466-1b75207475d8"
 * performer.actor.identifier
@@ -392,9 +549,18 @@ Description: "Full Maaloxan MedicationDispense — pre-redaction reference."
 * location.display = "gematik Apotheke, Rosenthaler Straße 30, 10178 Berlin"
 
 * authorizingPrescription = Reference(ExampleEPAMedicationRequestMaaloxan)
+* authorizingPrescription.identifier.system = "https://gematik.de/fhir/epa-medication/sid/rx-prescription-process-identifier"
+* authorizingPrescription.identifier.value = "160.100.000.000.011.09_20250906"
 
 * quantity.value = 1
 * quantity.unit = "Packung"
+
+* type.text = "Erstabgabe"
+* daysSupply.value = 30
+* daysSupply.unit = "Tage"
+* daysSupply.system = "http://unitsofmeasure.org"
+* daysSupply.code = #d
+* whenPrepared = "2025-10-28"
 
 * whenHandedOver = "2025-10-29"
 
@@ -405,8 +571,13 @@ Description: "Full Maaloxan MedicationDispense — pre-redaction reference."
 
 * dosageInstruction.text = "Morgens 1 Tablette einnehmen, mit etwas Wasser."
 
-* substitution.wasSubstituted = false
+* substitution.wasSubstituted = true
+* substitution.type = http://terminology.hl7.org/CodeSystem/v3-substanceAdminSubstitution#G "generic composition"
+* substitution.reason = http://terminology.hl7.org/CodeSystem/v3-ActReason#OS "out of stock"
 * substitution.responsibleParty.display = "Apothekerin Dr. Petra Beispiel"
+
+* detectedIssue.display = "Hinweis auf Doppelverordnung"
+* eventHistory.display = "Statusänderung am 29.10.2025"
 </code></pre>
                 </div>
             
@@ -421,28 +592,15 @@ Description: "Maaloxan MedicationDispense after EPAResearchMedicationDispense re
 * meta.tag[TagSourceProfile].code = #"https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-dispense"
 * meta.security = http://terminology.hl7.org/CodeSystem/v3-ObservationValue#PSEUDED "pseudonymized"
 
-// identifier carries no privacy label and is therefore preserved unchanged.
-* identifier[0].system = "https://gematik.de/fhir/epa-medication/sid/rx-originator-process-identifier"
-* identifier[0].value = "3a534e48-80e8-4bbb-a19e-43e83d6f3a3e_160.100.000.000.010.12"
-
 * status = #unknown
 
 * medicationReference = Reference(ExampleEPAResearchMedicationMaaloxan)
 
-// performer is 1..1 in upstream — anonymized: actor.display fixed to
-// "ANONYMIZED" by the profile, identifying sub-fields removed.
-* performer.actor.display = "ANONYMIZED"
-
 * subject.identifier.value = "PSEUDO-X110411319-9F2C"
-
-* authorizingPrescription = Reference(ExampleEPAResearchMedicationRequestMaaloxan)
-
-* quantity.value = 1
-* quantity.unit = "Packung"
 
 * whenHandedOver = "2025-10-29"
 
-* substitution.wasSubstituted = false
+* substitution.wasSubstituted = true
 </code></pre>
                 </div>
             
@@ -457,12 +615,16 @@ Description: "Maaloxan MedicationDispense after EPAResearchMedicationDispense re
       "resourceType": "MedicationDispense",
       "id": "ExampleEPAMedicationDispenseMaaloxan",
       "meta": {
+        "versionId": "1",
+        "lastUpdated": "2025-10-29T14:30:00+01:00",
         "source": "https://apotheke.example/fhir",
         "profile": [ "https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-dispense" ]
       },
+      "implicitRules": "https://apotheke.example/fhir/implicit-rules",
+      "language": "de-DE",
       "text": {
         "status": "generated",
-        "div": "&lt;div xmlns=\"http://www.w3.org/1999/xhtml\"&gt;Abgabe Maaloxan an X110411319 durch gematik Apotheke: Morgens 1 Tablette einnehmen, mit etwas Wasser.&lt;/div&gt;"
+        "div": "&lt;div xml:lang=\"de-DE\" xmlns=\"http://www.w3.org/1999/xhtml\" lang=\"de-DE\"&gt;Abgabe Maaloxan an X110411319 durch gematik Apotheke: Morgens 1 Tablette einnehmen, mit etwas Wasser.&lt;/div&gt;"
       },
       "extension": [ {
         "url": "https://gematik.de/fhir/epa-medication/StructureDefinition/rx-prescription-process-identifier-extension",
@@ -487,9 +649,22 @@ Description: "Maaloxan MedicationDispense after EPAResearchMedicationDispense re
         "system": "https://gematik.de/fhir/epa-medication/sid/rx-originator-process-identifier",
         "value": "3a534e48-80e8-4bbb-a19e-43e83d6f3a3e_160.100.000.000.010.12"
       } ],
+      "partOf": [ {
+        "display": "Botendienst vom 29.10.2025"
+      } ],
       "status": "completed",
+      "statusReasonCodeableConcept": {
+        "text": "Teillieferung, Rest folgt"
+      },
+      "category": {
+        "text": "ambulante Abgabe"
+      },
       "medicationReference": {
-        "reference": "Medication/ExampleEPAMedicationMaaloxan"
+        "reference": "Medication/ExampleEPAMedicationMaaloxan",
+        "identifier": {
+          "system": "https://gematik.de/fhir/epa-medication/sid/epa-medication-unique-identifier",
+          "value": "6E36794F8327D7B96B74DC7E29FFCB49CC2CD859EBB58251DC1FB4456BEF92A9"
+        }
       },
       "subject": {
         "reference": "Patient/12c0c2a4-71a2-4d49-9e6f-9b7a3b4f0d11",
@@ -499,6 +674,12 @@ Description: "Maaloxan MedicationDispense after EPAResearchMedicationDispense re
         },
         "display": "Erika Mustermann"
       },
+      "context": {
+        "display": "Beratungsgespräch in der Apotheke am 29.10.2025"
+      },
+      "supportingInformation": [ {
+        "display": "Medikationsanalyse vom 15.10.2025"
+      } ],
       "performer": [ {
         "actor": {
           "reference": "Organization/151f1697-7512-4e21-9466-1b75207475d8",
@@ -520,12 +701,26 @@ Description: "Maaloxan MedicationDispense after EPAResearchMedicationDispense re
         "display": "gematik Apotheke, Rosenthaler Straße 30, 10178 Berlin"
       },
       "authorizingPrescription": [ {
-        "reference": "MedicationRequest/ExampleEPAMedicationRequestMaaloxan"
+        "reference": "MedicationRequest/ExampleEPAMedicationRequestMaaloxan",
+        "identifier": {
+          "system": "https://gematik.de/fhir/epa-medication/sid/rx-prescription-process-identifier",
+          "value": "160.100.000.000.011.09_20250906"
+        }
       } ],
+      "type": {
+        "text": "Erstabgabe"
+      },
       "quantity": {
         "value": 1,
         "unit": "Packung"
       },
+      "daysSupply": {
+        "value": 30,
+        "unit": "Tage",
+        "system": "http://unitsofmeasure.org",
+        "code": "d"
+      },
+      "whenPrepared": "2025-10-28",
       "whenHandedOver": "2025-10-29",
       "destination": {
         "display": "Musterstraße 1, 10117 Berlin"
@@ -540,11 +735,31 @@ Description: "Maaloxan MedicationDispense after EPAResearchMedicationDispense re
         "text": "Morgens 1 Tablette einnehmen, mit etwas Wasser."
       } ],
       "substitution": {
-        "wasSubstituted": false,
+        "wasSubstituted": true,
+        "type": {
+          "coding": [ {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-substanceAdminSubstitution",
+            "code": "G",
+            "display": "generic composition"
+          } ]
+        },
+        "reason": [ {
+          "coding": [ {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+            "code": "OS",
+            "display": "out of stock"
+          } ]
+        } ],
         "responsibleParty": [ {
           "display": "Apothekerin Dr. Petra Beispiel"
         } ]
-      }
+      },
+      "detectedIssue": [ {
+        "display": "Hinweis auf Doppelverordnung"
+      } ],
+      "eventHistory": [ {
+        "display": "Statusänderung am 29.10.2025"
+      } ]
     }
   } ]
 }</code></pre>
@@ -559,7 +774,7 @@ Description: "Maaloxan MedicationDispense after EPAResearchMedicationDispense re
             if (diffRendered) return;
             diffRendered = true;
             const targetElement = document.getElementById('bundleDiff');
-            const diffString = "--- FHIR.json\n+++ FHIR.json\n@@ -1,99 +1,52 @@\n {\n   \"resourceType\": \"Bundle\",\n   \"type\": \"collection\",\n   \"entry\": [ {\n     \"resource\": {\n       \"resourceType\": \"MedicationDispense\",\n       \"id\": \"ExampleEPAMedicationDispenseMaaloxan\",\n       \"meta\": {\n-        \"source\": \"https://apotheke.example/fhir\",\n-        \"profile\": [ \"https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-dispense\" ]\n-      },\n-      \"text\": {\n-        \"status\": \"generated\",\n-        \"div\": \"<div xmlns=\\\"http://www.w3.org/1999/xhtml\\\">Abgabe Maaloxan an X110411319 durch gematik Apotheke: Morgens 1 Tablette einnehmen, mit etwas Wasser.</div>\"\n-      },\n-      \"extension\": [ {\n-        \"url\": \"https://gematik.de/fhir/epa-medication/StructureDefinition/rx-prescription-process-identifier-extension\",\n-        \"valueIdentifier\": {\n-          \"system\": \"https://gematik.de/fhir/epa-medication/sid/rx-prescription-process-identifier\",\n-          \"value\": \"160.100.000.000.010.12_20251027\"\n-        }\n-      }, {\n-        \"url\": \"http://hl7.org/fhir/5.0/StructureDefinition/extension-MedicationDispense.renderedDosageInstruction\",\n-        \"valueMarkdown\": \"Morgens 1 Tablette einnehmen, mit etwas Wasser.\"\n-      }, {\n-        \"url\": \"http://ig.fhir.de/igs/medication/StructureDefinition/GeneratedDosageInstructionsMeta\",\n-        \"extension\": [ {\n-          \"url\": \"language\",\n-          \"valueCode\": \"de-DE\"\n-        }, {\n-          \"url\": \"algorithmVersion\",\n-          \"valueString\": \"1.0.1\"\n+        \"profile\": [ \"https://gematik.de/fhir/epa-research/StructureDefinition/epa-research-medication-dispense\" ],\n+        \"security\": [ {\n+          \"system\": \"http://terminology.hl7.org/CodeSystem/v3-ObservationValue\",\n+          \"code\": \"PSEUDED\",\n+          \"display\": \"pseudonymized\"\n+        } ],\n+        \"tag\": [ {\n+          \"system\": \"https://gematik.de/fhir/epa-research/sid/source-profile\",\n+          \"code\": \"https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-dispense\"\n         } ]\n-      } ],\n+      },\n       \"identifier\": [ {\n         \"system\": \"https://gematik.de/fhir/epa-medication/sid/rx-originator-process-identifier\",\n         \"value\": \"3a534e48-80e8-4bbb-a19e-43e83d6f3a3e_160.100.000.000.010.12\"\n       } ],\n-      \"status\": \"completed\",\n+      \"status\": \"unknown\",\n       \"medicationReference\": {\n         \"reference\": \"Medication/ExampleEPAMedicationMaaloxan\"\n       },\n       \"subject\": {\n-        \"reference\": \"Patient/12c0c2a4-71a2-4d49-9e6f-9b7a3b4f0d11\",\n         \"identifier\": {\n-          \"system\": \"http://fhir.de/sid/gkv/kvid-10\",\n-          \"value\": \"X110411319\"\n-        },\n-        \"display\": \"Erika Mustermann\"\n+          \"system\": \"https://gematik.de/fhir/epa-research/sid/job-number-identifier\",\n+          \"value\": \"PSEUDO-X110411319-9F2C\"\n+        }\n       },\n       \"performer\": [ {\n         \"actor\": {\n-          \"reference\": \"Organization/151f1697-7512-4e21-9466-1b75207475d8\",\n-          \"identifier\": {\n-            \"type\": {\n-              \"coding\": [ {\n-                \"system\": \"http://terminology.hl7.org/CodeSystem/v2-0203\",\n-                \"code\": \"PRN\",\n-                \"display\": \"Provider number\"\n-              } ]\n-            },\n-            \"system\": \"https://gematik.de/fhir/sid/telematik-id\",\n-            \"value\": \"9-2.58.00000023\"\n-          },\n-          \"display\": \"gematik Apotheke\"\n+          \"display\": \"ANONYMIZED\"\n         }\n       } ],\n-      \"location\": {\n-        \"display\": \"gematik Apotheke, Rosenthaler Straße 30, 10178 Berlin\"\n-      },\n       \"authorizingPrescription\": [ {\n         \"reference\": \"MedicationRequest/ExampleEPAMedicationRequestMaaloxan\"\n       } ],\n       \"quantity\": {\n         \"value\": 1,\n         \"unit\": \"Packung\"\n       },\n       \"whenHandedOver\": \"2025-10-29\",\n-      \"destination\": {\n-        \"display\": \"Musterstraße 1, 10117 Berlin\"\n-      },\n-      \"receiver\": [ {\n-        \"display\": \"Erika Mustermann (Angehörige)\"\n-      } ],\n-      \"note\": [ {\n-        \"text\": \"Abholung durch Angehörige, Botendienst abgelehnt.\"\n-      } ],\n-      \"dosageInstruction\": [ {\n-        \"text\": \"Morgens 1 Tablette einnehmen, mit etwas Wasser.\"\n-      } ],\n       \"substitution\": {\n-        \"wasSubstituted\": false,\n-        \"responsibleParty\": [ {\n-          \"display\": \"Apothekerin Dr. Petra Beispiel\"\n-        } ]\n+        \"wasSubstituted\": false\n       }\n     }\n   } ]\n }";
+            const diffString = "--- FHIR.json\n+++ FHIR.json\n@@ -1,156 +1,36 @@\n {\n   \"resourceType\": \"Bundle\",\n   \"type\": \"collection\",\n   \"entry\": [ {\n     \"resource\": {\n       \"resourceType\": \"MedicationDispense\",\n       \"id\": \"ExampleEPAMedicationDispenseMaaloxan\",\n       \"meta\": {\n-        \"versionId\": \"1\",\n-        \"lastUpdated\": \"2025-10-29T14:30:00+01:00\",\n-        \"source\": \"https://apotheke.example/fhir\",\n-        \"profile\": [ \"https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-dispense\" ]\n-      },\n-      \"implicitRules\": \"https://apotheke.example/fhir/implicit-rules\",\n-      \"language\": \"de-DE\",\n-      \"text\": {\n-        \"status\": \"generated\",\n-        \"div\": \"<div xml:lang=\\\"de-DE\\\" xmlns=\\\"http://www.w3.org/1999/xhtml\\\" lang=\\\"de-DE\\\">Abgabe Maaloxan an X110411319 durch gematik Apotheke: Morgens 1 Tablette einnehmen, mit etwas Wasser.</div>\"\n-      },\n-      \"extension\": [ {\n-        \"url\": \"https://gematik.de/fhir/epa-medication/StructureDefinition/rx-prescription-process-identifier-extension\",\n-        \"valueIdentifier\": {\n-          \"system\": \"https://gematik.de/fhir/epa-medication/sid/rx-prescription-process-identifier\",\n-          \"value\": \"160.100.000.000.010.12_20251027\"\n-        }\n-      }, {\n-        \"url\": \"http://hl7.org/fhir/5.0/StructureDefinition/extension-MedicationDispense.renderedDosageInstruction\",\n-        \"valueMarkdown\": \"Morgens 1 Tablette einnehmen, mit etwas Wasser.\"\n-      }, {\n-        \"url\": \"http://ig.fhir.de/igs/medication/StructureDefinition/GeneratedDosageInstructionsMeta\",\n-        \"extension\": [ {\n-          \"url\": \"language\",\n-          \"valueCode\": \"de-DE\"\n-        }, {\n-          \"url\": \"algorithmVersion\",\n-          \"valueString\": \"1.0.1\"\n+        \"profile\": [ \"https://gematik.de/fhir/epa-research/StructureDefinition/epa-research-medication-dispense\" ],\n+        \"security\": [ {\n+          \"system\": \"http://terminology.hl7.org/CodeSystem/v3-ObservationValue\",\n+          \"code\": \"PSEUDED\",\n+          \"display\": \"pseudonymized\"\n+        } ],\n+        \"tag\": [ {\n+          \"system\": \"https://gematik.de/fhir/epa-research/sid/source-profile\",\n+          \"code\": \"https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-dispense\"\n         } ]\n-      } ],\n-      \"identifier\": [ {\n-        \"system\": \"https://gematik.de/fhir/epa-medication/sid/rx-originator-process-identifier\",\n-        \"value\": \"3a534e48-80e8-4bbb-a19e-43e83d6f3a3e_160.100.000.000.010.12\"\n-      } ],\n-      \"partOf\": [ {\n-        \"display\": \"Botendienst vom 29.10.2025\"\n-      } ],\n-      \"status\": \"completed\",\n-      \"statusReasonCodeableConcept\": {\n-        \"text\": \"Teillieferung, Rest folgt\"\n       },\n-      \"category\": {\n-        \"text\": \"ambulante Abgabe\"\n-      },\n+      \"status\": \"unknown\",\n       \"medicationReference\": {\n-        \"reference\": \"Medication/ExampleEPAMedicationMaaloxan\",\n-        \"identifier\": {\n-          \"system\": \"https://gematik.de/fhir/epa-medication/sid/epa-medication-unique-identifier\",\n-          \"value\": \"6E36794F8327D7B96B74DC7E29FFCB49CC2CD859EBB58251DC1FB4456BEF92A9\"\n-        }\n+        \"reference\": \"Medication/ExampleEPAMedicationMaaloxan\"\n       },\n       \"subject\": {\n-        \"reference\": \"Patient/12c0c2a4-71a2-4d49-9e6f-9b7a3b4f0d11\",\n         \"identifier\": {\n-          \"system\": \"http://fhir.de/sid/gkv/kvid-10\",\n-          \"value\": \"X110411319\"\n-        },\n-        \"display\": \"Erika Mustermann\"\n-      },\n-      \"context\": {\n-        \"display\": \"Beratungsgespräch in der Apotheke am 29.10.2025\"\n-      },\n-      \"supportingInformation\": [ {\n-        \"display\": \"Medikationsanalyse vom 15.10.2025\"\n-      } ],\n-      \"performer\": [ {\n-        \"actor\": {\n-          \"reference\": \"Organization/151f1697-7512-4e21-9466-1b75207475d8\",\n-          \"identifier\": {\n-            \"type\": {\n-              \"coding\": [ {\n-                \"system\": \"http://terminology.hl7.org/CodeSystem/v2-0203\",\n-                \"code\": \"PRN\",\n-                \"display\": \"Provider number\"\n-              } ]\n-            },\n-            \"system\": \"https://gematik.de/fhir/sid/telematik-id\",\n-            \"value\": \"9-2.58.00000023\"\n-          },\n-          \"display\": \"gematik Apotheke\"\n+          \"system\": \"https://gematik.de/fhir/epa-research/sid/job-number-identifier\",\n+          \"value\": \"PSEUDO-X110411319-9F2C\"\n         }\n-      } ],\n-      \"location\": {\n-        \"display\": \"gematik Apotheke, Rosenthaler Straße 30, 10178 Berlin\"\n       },\n-      \"authorizingPrescription\": [ {\n-        \"reference\": \"MedicationRequest/ExampleEPAMedicationRequestMaaloxan\",\n-        \"identifier\": {\n-          \"system\": \"https://gematik.de/fhir/epa-medication/sid/rx-prescription-process-identifier\",\n-          \"value\": \"160.100.000.000.011.09_20250906\"\n-        }\n-      } ],\n-      \"type\": {\n-        \"text\": \"Erstabgabe\"\n-      },\n-      \"quantity\": {\n-        \"value\": 1,\n-        \"unit\": \"Packung\"\n-      },\n-      \"daysSupply\": {\n-        \"value\": 30,\n-        \"unit\": \"Tage\",\n-        \"system\": \"http://unitsofmeasure.org\",\n-        \"code\": \"d\"\n-      },\n-      \"whenPrepared\": \"2025-10-28\",\n       \"whenHandedOver\": \"2025-10-29\",\n-      \"destination\": {\n-        \"display\": \"Musterstraße 1, 10117 Berlin\"\n-      },\n-      \"receiver\": [ {\n-        \"display\": \"Erika Mustermann (Angehörige)\"\n-      } ],\n-      \"note\": [ {\n-        \"text\": \"Abholung durch Angehörige, Botendienst abgelehnt.\"\n-      } ],\n-      \"dosageInstruction\": [ {\n-        \"text\": \"Morgens 1 Tablette einnehmen, mit etwas Wasser.\"\n-      } ],\n       \"substitution\": {\n-        \"wasSubstituted\": true,\n-        \"type\": {\n-          \"coding\": [ {\n-            \"system\": \"http://terminology.hl7.org/CodeSystem/v3-substanceAdminSubstitution\",\n-            \"code\": \"G\",\n-            \"display\": \"generic composition\"\n-          } ]\n-        },\n-        \"reason\": [ {\n-          \"coding\": [ {\n-            \"system\": \"http://terminology.hl7.org/CodeSystem/v3-ActReason\",\n-            \"code\": \"OS\",\n-            \"display\": \"out of stock\"\n-          } ]\n-        } ],\n-        \"responsibleParty\": [ {\n-          \"display\": \"Apothekerin Dr. Petra Beispiel\"\n-        } ]\n-      },\n-      \"detectedIssue\": [ {\n-        \"display\": \"Hinweis auf Doppelverordnung\"\n-      } ],\n-      \"eventHistory\": [ {\n-        \"display\": \"Statusänderung am 29.10.2025\"\n-      } ]\n+        \"wasSubstituted\": true\n+      }\n     }\n   } ]\n }";
             const diff2htmlUi = new Diff2HtmlUI(targetElement, diffString, {
                 drawFileList: false,
                 fileListToggle: false,

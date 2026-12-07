@@ -3,6 +3,8 @@
   "id": "ExampleEPAMedicationMaaloxan",
   "meta": {
     "source": "https://apotheke.example/fhir",
+    "versionId": "1",
+    "lastUpdated": "2025-10-29T14:30:00+01:00",
     "profile": [
       "https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication"
     ]
@@ -47,6 +49,16 @@
       "valueString": "Bei Raumtemperatur trocken lagern."
     }
   ],
+  "identifier": [
+    {
+      "system": "https://gematik.de/fhir/epa-medication/sid/epa-medication-unique-identifier",
+      "value": "6E36794F8327D7B96B74DC7E29FFCB49CC2CD859EBB58251DC1FB4456BEF92A9"
+    },
+    {
+      "system": "https://gematik.de/fhir/epa-medication/sid/rx-originator-process-identifier",
+      "value": "59b9fa64-4ca1-4bd2-8388-652d0fec32b2_160.100.000.000.011.09"
+    }
+  ],
   "code": {
     "coding": [
       {
@@ -68,13 +80,19 @@
     ],
     "text": "Maaloxan® 25 mVal Sodbrennen Kautabletten Lemon"
   },
+  "implicitRules": "https://apotheke.example/fhir/implicit-rules",
+  "language": "de-DE",
   "text": {
     "status": "generated",
-    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Maaloxan® 25 mVal Sodbrennen Kautabletten Lemon, Sanofi-Aventis Deutschland GmbH, Charge LOT-2024-A0042</div>"
+    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\" lang=\"de-DE\" xml:lang=\"de-DE\">Maaloxan® 25 mVal Sodbrennen Kautabletten Lemon, Sanofi-Aventis Deutschland GmbH, Charge LOT-2024-A0042</div>"
   },
   "status": "active",
   "manufacturer": {
-    "display": "Sanofi-Aventis Deutschland GmbH"
+    "display": "Sanofi-Aventis Deutschland GmbH",
+    "identifier": {
+      "system": "https://hersteller.example/sid/anbieternummer",
+      "value": "10178"
+    }
   },
   "form": {
     "coding": [
@@ -86,6 +104,11 @@
       {
         "system": "http://standardterms.edqm.eu",
         "code": "10219000",
+        "display": "Chewable tablet"
+      },
+      {
+        "system": "http://snomed.info/sct",
+        "code": "66076007",
         "display": "Chewable tablet"
       }
     ],
@@ -123,6 +146,7 @@
         ],
         "text": "Magnesiumhydroxid 400 mg"
       },
+      "isActive": true,
       "strength": {
         "numerator": {
           "value": 400,

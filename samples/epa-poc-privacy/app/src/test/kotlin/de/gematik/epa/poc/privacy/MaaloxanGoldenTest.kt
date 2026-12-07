@@ -94,6 +94,8 @@ class MaaloxanGoldenTest {
             // The EPAMedication profiles already forbid patientInstruction.
             "MedicationRequest.dosageInstruction.patientInstruction",
             "MedicationDispense.dosageInstruction.patientInstruction",
+            // Maaloxan's ingredients are coded, not references to other medications.
+            "Medication.ingredient.item[x]:itemReference.identifier",
             // The examples reference their Medication as a resource of its own.
             "MedicationRequest.contained",
             "MedicationDispense.contained",

@@ -64,6 +64,9 @@ internal class ElementPath private constructor(private val steps: List<Step>) {
     fun findParents(resource: Resource): List<Base> =
         steps.dropLast(1).fold(listOf<Base>(resource)) { parents, step -> parents.flatMap(step::select) }
 
+    /** Whether [value] belongs to the slice the path ends in; any value does when the path ends in no slice. */
+    fun lastStepAdmits(value: Base): Boolean = steps.last().belongsToSlice?.invoke(value) ?: true
+
     companion object {
         private const val CHOICE_SUFFIX = "[x]"
 
@@ -89,7 +92,9 @@ internal class ElementPath private constructor(private val steps: List<Step>) {
 
         private fun sliceMembership(property: String, sliceId: String, profile: StructureDefinition): (Base) -> Boolean {
             if (property in EXTENSION_PROPERTIES) {
-                val urls = profile.differential.element.first { it.id == sliceId }.extensionProfileUrls
+                val slice = profile.differential.element.first { it.id == sliceId }
+                // A sub-extension of a complex extension has no profile of its own; by convention its url is the slice name.
+                val urls = slice.extensionProfileUrls.ifEmpty { setOf(slice.sliceName) }
                 return { (it as? Extension)?.url in urls }
             }
 
