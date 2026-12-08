@@ -48,6 +48,7 @@ FILTER_META = {
 STATUS_TEXT = {
     "aus": "ausgeleitet",
     "technisch": "ausgeleitet (Element-id)",
+    "teilweise": "teilweise ausgeleitet",
     "entfernt": "entfernt",
     "entfernt-geerbt": "entfernt",
     "ersetzt": "Platzhalter",
@@ -239,6 +240,34 @@ def bewerte(knoten, geerbt=None, tiefe=0):
         bewerte(kind, weiter, tiefe + 1)
 
 
+EINGRIFF = {"entfernt": "ohne", "ersetzt": "Platzhalter:", "pseud": "Job-Nummer:", "nur-slices": "nur Slices:"}
+
+
+def markiere_teilweise(knoten):
+    """Ein ausgeleitetes Element, unter dem eine Regel greift, heißt „teilweise ausgeleitet“, mit den Eingriffen als Grund."""
+    eingriffe = {}
+
+    def sammle(k, pfad):
+        for kind in k.kinder:
+            # Typ und Slice ersetzen das Element, an dem sie hängen: item[x] → itemCodeableConcept, extension → extension:id
+            unter = pfad[:-1] + [kind.name] if kind.art in ("typ", "slice") else pfad + [kind.name]
+            if kind.status in EINGRIFF and not kind.grund.startswith(("weil", "Job-Nummer an")):
+                eingriffe.setdefault(EINGRIFF[kind.status], []).append(".".join(unter))
+            else:
+                sammle(kind, unter)
+
+    for kind in knoten.kinder:
+        markiere_teilweise(kind)
+    if knoten.status == "aus":
+        sammle(knoten, [])
+        if eingriffe:
+            knoten.status = "teilweise"
+            teile = []
+            for art, pfade in eingriffe.items():
+                teile.append(f"{art} {', '.join(pfade[:6])}" + (f" +{len(pfade) - 6} weitere" if len(pfade) > 6 else ""))
+            knoten.grund = "; ".join(filter(None, [knoten.grund] + teile))
+
+
 def hat_diff(knoten):
     return knoten.diff is not None or any(hat_diff(k) for k in knoten.kinder)
 
@@ -326,6 +355,7 @@ summary::before{content:"▸";display:inline-block;width:14px;color:#888}details
 .chip.label{border-color:#b00020;color:#b00020}.chip.null{border-color:#b00020}
 .chip.slicing{border-color:#6a3fb5;color:#6a3fb5}.chip.ms{color:#555}
 .chip.wert{color:#0b5c8a;border-color:#0b5c8a}.chip.profil{color:#2c6e2f}.chip.nurprofil{background:#eee}
+.s-teilweise{border-left:4px dashed #2e8540}.s-teilweise .status{background:#eef5d6;color:#4d6b12;border:1px dashed #6b8f1f}
 .s-aus{border-left-color:#2e8540}.s-aus .status{background:#dff0e2;color:#1e5c2b}
 .s-technisch{border-left-color:#8a9bb0;color:#56657a}.s-technisch .status{background:#e6ebf1;color:#3d4b5e}
 .s-entfernt{border-left-color:#c62828}.s-entfernt .status{background:#fbe0e0;color:#8e1b1b}
@@ -400,6 +430,8 @@ def main():
         profil = json.loads(Path(pfad).read_text())
         baum = Baum(profil, r4)
         bewerte(baum.wurzel)
+        markiere_teilweise(baum.wurzel)
+        baum.wurzel.grund = ""
         baeume.append((profil, baum))
     Path(sys.argv[1]).write_text(seite(baeume), encoding="utf-8")
     print(f"{sys.argv[1]} geschrieben: {', '.join(p['name'] for p, _ in baeume)}")
