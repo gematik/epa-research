@@ -21,3 +21,10 @@ festlegungen-pruefen docx:
 # Rewrite docs/festlegungen_medikationsliste.md from the AG Pseudonymisierung Word document
 festlegungen-erzeugen docx:
     python3 tools/festlegungen/festlegungen.py erzeuge "{{docx}}" docs/festlegungen_medikationsliste.md
+
+# Render the research profiles as a tree of all R4 elements with privacy labels (run `just build` first)
+ausleitung:
+    python3 tools/ausleitung/ausleitung.py tools/ausleitung/ausleitung.html \
+        src/fhir/fsh-generated/resources/StructureDefinition-epa-research-medication-request.json \
+        src/fhir/fsh-generated/resources/StructureDefinition-epa-research-medication-dispense.json \
+        src/fhir/fsh-generated/resources/StructureDefinition-epa-research-medication.json
