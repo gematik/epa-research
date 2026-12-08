@@ -16,7 +16,7 @@
 - EPAResearchMedicationRequest
   - `statusReason`, `category`, `priority`, `doNotPerform`, `reported[x]`, `encounter`, `supportingInformation`, `performer`, `performerType`, `reasonCode`, `reasonReference`, `instantiatesCanonical`, `instantiatesUri`, `basedOn`, `groupIdentifier`, `courseOfTherapyType`, `insurance`, `priorPrescription`, `detectedIssue` and `eventHistory` are redacted
   - `medicationCodeableConcept` and `substitution.allowedCodeableConcept` are redacted
-  - `dispenseRequest` retains `quantity` and `expectedSupplyDuration` only; `substitution` retains `allowedBoolean` only
+  - `dispenseRequest` retains `quantity` only; `substitution` retains `allowedBoolean` only
   - `multiplePrescription` retains the sub-extensions `indicator`, `counter` and `period` only
 - EPAResearchMedicationDispense
   - `medicationCodeableConcept`, `partOf`, `statusReason[x]`, `category`, `context`, `supportingInformation`, `type`, `quantity`, `daysSupply`, `whenPrepared`, `detectedIssue` and `eventHistory` are redacted

@@ -113,6 +113,7 @@ class ResearchProfileRulesTest {
                 "MedicationRequest.dispenseRequest.dispenseInterval" to Redact,
                 "MedicationRequest.dispenseRequest.validityPeriod" to Redact,
                 "MedicationRequest.dispenseRequest.numberOfRepeatsAllowed" to Redact,
+                "MedicationRequest.dispenseRequest.expectedSupplyDuration" to Redact,
                 "MedicationRequest.dispenseRequest.performer" to Redact,
                 "MedicationRequest.substitution.allowed[x]:allowedCodeableConcept" to Redact,
                 "MedicationRequest.substitution.reason" to Redact,

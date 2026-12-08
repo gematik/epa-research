@@ -8249,12 +8249,26 @@
       },
       {
         "id": "MedicationRequest.dispenseRequest.expectedSupplyDuration",
+        "extension": [
+          {
+            "extension": [
+              {
+                "url": "obligationPolicy",
+                "valueCoding": {
+                  "code": "REDACT",
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode"
+                }
+              }
+            ],
+            "url": "https://gematik.de/fhir/epa-research/StructureDefinition/privacy-label-extension"
+          }
+        ],
         "path": "MedicationRequest.dispenseRequest.expectedSupplyDuration",
         "short": "Number of days supply per dispense",
         "definition": "Identifies the period time over which the supplied product is expected to be used, or the length of time the dispense is expected to last.",
         "comment": "In some situations, this attribute may be used instead of quantity to identify the amount supplied by how long it is expected to last, rather than the physical quantity issued, e.g. 90 days supply of medication (based on an ordered dosage). When possible, it is always better to specify quantity, as this tends to be more precise. expectedSupplyDuration will always be an estimate that can be influenced by external factors.",
         "min": 0,
-        "max": "1",
+        "max": "0",
         "base": {
           "path": "MedicationRequest.dispenseRequest.expectedSupplyDuration",
           "min": 0,
@@ -9846,6 +9860,25 @@
           }
         ],
         "path": "MedicationRequest.dispenseRequest.numberOfRepeatsAllowed",
+        "max": "0"
+      },
+      {
+        "id": "MedicationRequest.dispenseRequest.expectedSupplyDuration",
+        "extension": [
+          {
+            "extension": [
+              {
+                "url": "obligationPolicy",
+                "valueCoding": {
+                  "code": "REDACT",
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode"
+                }
+              }
+            ],
+            "url": "https://gematik.de/fhir/epa-research/StructureDefinition/privacy-label-extension"
+          }
+        ],
+        "path": "MedicationRequest.dispenseRequest.expectedSupplyDuration",
         "max": "0"
       },
       {

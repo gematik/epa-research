@@ -118,6 +118,9 @@ Description: "Pseudonymisiertes Gegenstück zu EPAMedicationRequest für den ePA
 * dispenseRequest.numberOfRepeatsAllowed 0..0
   * insert PrivacyLabelRedact
 
+* dispenseRequest.expectedSupplyDuration 0..0
+  * insert PrivacyLabelRedact
+
 * substitution.allowedCodeableConcept 0..0
   * insert PrivacyLabelRedact
 

@@ -232,6 +232,12 @@
       "value": 1,
       "unit": "Packung"
     },
+    "expectedSupplyDuration": {
+      "value": 28,
+      "unit": "Tage",
+      "system": "http://unitsofmeasure.org",
+      "code": "d"
+    },
     "performer": {
       "display": "gematik Apotheke"
     },
