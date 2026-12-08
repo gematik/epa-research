@@ -1,29 +1,27 @@
-// Full MedicationDispense for Maaloxan — pre-redaction reference.
 Instance: ExampleEPAMedicationDispenseMaaloxan
 InstanceOf: EPAMedicationDispense
 Usage: #example
 Description: "Full Maaloxan MedicationDispense — pre-redaction reference."
 
-// meta.source names the originating system and is therefore redacted.
 * meta.source = "https://apotheke.example/fhir"
 * meta.versionId = "1"
 * meta.lastUpdated = "2025-10-29T14:30:00+01:00"
+* meta.tag[+] = https://apotheke.example/fhir/tags#intern
+* meta.security[+] = http://terminology.hl7.org/CodeSystem/v3-Confidentiality#N "normal"
 
 * implicitRules = "https://apotheke.example/fhir/implicit-rules"
 * language = #de-DE
 
-// The narrative restates redacted content and is therefore redacted as a whole.
 * text.status = #generated
 * text.div = "<div xmlns=\"http://www.w3.org/1999/xhtml\" lang=\"de-DE\" xml:lang=\"de-DE\">Abgabe Maaloxan an X110411319 durch gematik Apotheke: Morgens 1 Tablette einnehmen, mit etwas Wasser.</div>"
 
-// Explicitly defined extension slices are copied; others are filtered out.
-* extension[rxPrescriptionProcessIdentifier].valueIdentifier.value = "160.100.000.000.010.12_20251027"
+* extension[rxPrescriptionProcessIdentifier].valueIdentifier.value = "160.100.000.000.011.09_20250906"
 * extension[renderedDosageInstruction].valueMarkdown = "Morgens 1 Tablette einnehmen, mit etwas Wasser."
 * extension[generatedDosageInstructionsMeta]
   * extension[algorithmVersion].valueString = "1.0.1"
   * extension[language].valueCode = #de-DE
 
-* identifier[RxOriginatorProcessIdentifier].value = "3a534e48-80e8-4bbb-a19e-43e83d6f3a3e_160.100.000.000.010.12"
+* identifier[RxOriginatorProcessIdentifier].value = "3a534e48-80e8-4bbb-a19e-43e83d6f3a3e_160.100.000.000.011.09"
 
 * partOf.display = "Botendienst vom 29.10.2025"
 
@@ -76,6 +74,15 @@ Description: "Full Maaloxan MedicationDispense — pre-redaction reference."
 * note.text = "Abholung durch Angehörige, Botendienst abgelehnt."
 
 * dosageInstruction.text = "Morgens 1 Tablette einnehmen, mit etwas Wasser."
+* dosageInstruction.timing.repeat
+  * frequency = 1
+  * period = 1
+  * periodUnit = #d
+  * when = #MORN
+* dosageInstruction.doseAndRate.doseQuantity.value = 1
+* dosageInstruction.doseAndRate.doseQuantity.unit = "Stück"
+* dosageInstruction.doseAndRate.doseQuantity.system = "https://fhir.kbv.de/CodeSystem/KBV_CS_SFHIR_BMP_DOSIEREINHEIT"
+* dosageInstruction.doseAndRate.doseQuantity.code = #1
 
 * substitution.wasSubstituted = true
 * substitution.type = http://terminology.hl7.org/CodeSystem/v3-substanceAdminSubstitution#G "generic composition"

@@ -10,6 +10,6 @@ just festlegungen-pruefen "Festlegungen der AG Pseudonymisierung.docx"
 just festlegungen-erzeugen "Festlegungen der AG Pseudonymisierung.docx"
 ```
 
-Änderungsmarkierungen im Word-Dokument gelten als angenommen. Geprüft werden alle Spalten der Word-Tabelle und die Farbe der Ergebnis-Zelle.
+Änderungsmarkierungen im Word-Dokument gelten als angenommen. Geprüft werden alle Spalten der Word-Tabelle, die Farbe der Ergebnis-Zelle und die Grundsätze vor der Tabelle.
 
 Die Spalte „FHIR-Pfad“ steht nicht im Dokument. Beim Erzeugen wird sie aus der bisherigen Markdown-Datei übernommen; für neue Zeilen meldet das Skript, welche Pfade von Hand nachzutragen sind.

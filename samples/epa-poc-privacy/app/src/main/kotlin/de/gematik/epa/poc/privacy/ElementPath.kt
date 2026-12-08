@@ -35,7 +35,7 @@ class UnsupportedProfileException(message: String) : IllegalArgumentException(me
  * Where a profile element lives inside a resource instance.
  *
  * Built from an ElementDefinition id such as
- * `Medication.ingredient.item[x]:itemCodeableConcept.coding:atc-de`, which is the only
+ * `Medication.ingredient.item[x]:itemCodeableConcept.coding:ask`, which is the only
  * place that carries both the choice type and the slice an element belongs to.
  */
 internal class ElementPath private constructor(private val steps: List<Step>) {
@@ -64,7 +64,6 @@ internal class ElementPath private constructor(private val steps: List<Step>) {
     fun findParents(resource: Resource): List<Base> =
         steps.dropLast(1).fold(listOf<Base>(resource)) { parents, step -> parents.flatMap(step::select) }
 
-    /** Whether [value] belongs to the slice the path ends in; any value does when the path ends in no slice. */
     fun lastStepAdmits(value: Base): Boolean = steps.last().belongsToSlice?.invoke(value) ?: true
 
     companion object {
@@ -92,9 +91,9 @@ internal class ElementPath private constructor(private val steps: List<Step>) {
 
         private fun sliceMembership(property: String, sliceId: String, profile: StructureDefinition): (Base) -> Boolean {
             if (property in EXTENSION_PROPERTIES) {
-                val slice = profile.differential.element.first { it.id == sliceId }
-                // A sub-extension of a complex extension has no profile of its own; by convention its url is the slice name.
-                val urls = slice.extensionProfileUrls.ifEmpty { setOf(slice.sliceName) }
+                val slice = profile.differential.element.firstOrNull { it.id == sliceId }
+                    ?: throw UnsupportedProfileException("$sliceId: extension slice is not declared in the profile")
+                val urls = slice.extensionUrls(profile)
                 return { (it as? Extension)?.url in urls }
             }
 
@@ -120,6 +119,12 @@ internal class ElementPath private constructor(private val steps: List<Step>) {
 
 internal val EXTENSION_PROPERTIES = setOf("extension", "modifierExtension")
 
-/** Canonical URLs of the extension definitions an `extension` slice admits. */
-internal val ElementDefinition.extensionProfileUrls: Set<String>
-    get() = type.flatMap { it.profile }.map { it.value }.toSet()
+/**
+ * Urls an `extension` slice admits. A sub-extension of a complex extension has no profile of its own;
+ * its url is fixed in the profile or, by convention, the slice name.
+ */
+internal fun ElementDefinition.extensionUrls(profile: StructureDefinition): Set<String> =
+    type.flatMap { it.profile }.map { it.value }.toSet().ifEmpty {
+        val fixedUrl = profile.differential.element.find { it.id == "$id.url" }?.fixed?.primitiveValue()
+        setOf(fixedUrl ?: sliceName)
+    }

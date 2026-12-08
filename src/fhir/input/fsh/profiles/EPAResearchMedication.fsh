@@ -2,32 +2,26 @@ Profile: EPAResearchMedication
 Id: epa-research-medication
 Parent: Medication
 Title: "Medication-Profil für ePA-Forschungsdaten"
-Description: "Pseudonymisiertes Gegenstück zu EPAMedication für den ePA-Forschungsdatensatz. Übernommen werden nur die von der AG Pseudonymisierung zur Ausleitung freigegebenen Elemente; Kodierungen nur aus den freigegebenen CodeSystems; alle übrigen Elemente werden entfernt; nur explizit deklarierte Extensions werden aus der Quellinstanz übernommen."
+Description: "Pseudonymisiertes Gegenstück zu EPAMedication für den ePA-Forschungsdatensatz. Übernommen werden nur die von der AG Pseudonymisierung zur Ausleitung freigegebenen Elemente, Kodierungen nur aus den freigegebenen CodeSystems; alle übrigen Elemente und nicht deklarierte Extensions werden entfernt."
 
 * insert Meta
 * insert MetaSourceProfile
 
-// Only elements the AG Pseudonymisierung marked for export are passed on; every other element is removed.
 * implicitRules 0..0
   * insert PrivacyLabelRedact
 
 * language 0..0
   * insert PrivacyLabelRedact
 
-// The narrative repeats the content of the resource in free text, including what is redacted below.
 * text 0..0
   * insert PrivacyLabelRedact
 
-// Business identifiers such as the E-Rezept-ID or the record-wide medication hash link back to the source data.
 * identifier 0..0
   * insert PrivacyLabelRedact
 
-// only Medication's status is 0..1 and can be redacted to absence
 * status 0..0
   * insert PrivacyLabelRedact
 
-// Codings are released for the code systems the AG Pseudonymisierung names only. The slicing is closed,
-// so a coding of any other code system, ATC among them, is removed.
 * code.coding ^slicing.discriminator.type = #value
 * code.coding ^slicing.discriminator.path = "system"
 * code.coding ^slicing.rules = #closed
@@ -38,7 +32,6 @@ Description: "Pseudonymisiertes Gegenstück zu EPAMedication für den ePA-Forsch
 * code.text 0..0
   * insert PrivacyLabelRedact
 
-// Released references carry the link only; an identifier next to it would be a business key of the target.
 * manufacturer.identifier 0..0
   * insert PrivacyLabelRedact
 
@@ -68,11 +61,8 @@ Description: "Pseudonymisiertes Gegenstück zu EPAMedication für den ePA-Forsch
 * ingredient.itemCodeableConcept.text 0..0
   * insert PrivacyLabelRedact
 
-// batch is released for the lot number only.
 * batch.expirationDate 0..0
   * insert PrivacyLabelRedact
 
-// Explicitly defined extension slices are copied; others are filtered out.
-// Of the extensions only type is released by the AG Pseudonymisierung.
 * extension contains
   EPAMedicationTypeExtension named type 0..1 MS

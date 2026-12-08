@@ -96,6 +96,10 @@ class MaaloxanGoldenTest {
             "MedicationDispense.dosageInstruction.patientInstruction",
             // Maaloxan's ingredients are coded, not references to other medications.
             "Medication.ingredient.item[x]:itemReference.identifier",
+            // medication[x] and substitution.allowed[x] take one type only.
+            "MedicationRequest.medication[x]:medicationCodeableConcept",
+            "MedicationRequest.substitution.allowed[x]:allowedCodeableConcept",
+            "MedicationDispense.medication[x]:medicationCodeableConcept",
             // The examples reference their Medication as a resource of its own.
             "MedicationRequest.contained",
             "MedicationDispense.contained",

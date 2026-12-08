@@ -165,9 +165,9 @@ Meta-Header der pseudonymisierten FHIR-Ressource-Instanz
 }
 ```
 
-Extensions, die nicht als Teil des P-Profils spezifiziert sind, müssen aus der Instanz entfernt werden. Das gilt für Extensions an allen Elementen der Instanz, nicht nur auf Ebene der Ressource.
+Extensions, die nicht als Teil des P-Profils spezifiziert sind, müssen aus der Instanz entfernt werden. Das gilt für Extensions an allen Elementen der Instanz, nicht nur auf Ebene der Ressource, und für Teil-Extensions komplexer Extensions: diese bleiben nur erhalten, wenn das P-Profil sie als Slice der Extension deklariert.
 
-Elemente mit geschlossenem Slicing (`slicing.rules = closed`) dürfen nur Einträge enthalten, die einem nicht ausgeschlossenen Slice des P-Profils entsprechen; alle übrigen Einträge sind zu entfernen. So bleiben z. B. bei `Medication.code.coding` nur Kodierungen aus den im P-Profil genannten CodeSystems erhalten.
+Elemente mit geschlossenem Slicing (`slicing.rules = closed`) dürfen nur Einträge enthalten, die einem nicht ausgeschlossenen Slice des P-Profils entsprechen; alle übrigen Einträge sind zu entfernen. So bleiben z. B. bei `Medication.code.coding` nur Kodierungen aus den im P-Profil genannten CodeSystems und bei `meta.tag` und `meta.security` nur die vom P-Profil vorgesehenen Einträge erhalten.
 
 Enthaltene Ressourcen (`contained`) werden wie eigenständige Instanzen behandelt: Das P-Profil einer enthaltenen Ressource wird wie oben beschrieben anhand ihres Quell-Profils bzw. ihres Ressourcen-Typs ermittelt; das P-Profil der umgebenden Ressource gibt es nicht vor. Sie erhält ebenfalls `meta.profile` und den Meta-Tag mit dem ursprünglichen Profil, jedoch kein Security Label, da FHIR Security Labels an enthaltenen Ressourcen nicht zulässt. Enthaltene Ressourcen, für deren Ressourcen-Typ kein P-Profil existiert oder die das P-Profil der umgebenden Ressource ausschließt (`contained` mit `max = 0`), dürfen nicht ausgeleitet werden.
 

@@ -5,7 +5,20 @@ Ausleitungstabelle aus dem Dokument „Festlegungen zur Ausleitung von Daten an 
 - Zeilen und Spalten wie in der Word-Tabelle, Texte wörtlich; Änderungsmarkierungen sind angenommen.
 - 🟢 bzw. 🔴 gibt die Farbe der Ergebnis-Zelle wieder (grün = Ausleitung, rot = keine Ausleitung).
 - Die Spalte „FHIR-Pfad“ steht nicht im Dokument. Sie ist ergänzt, weil Unterelemente in der Word-Tabelle nicht eingerückt sind (z. B. `text` unter `address`).
+- „Grundsätze“ sind die Absätze vor der Tabelle, wörtlich.
 - Abgleich mit dem Word-Dokument: `tools/festlegungen/`.
+
+## Grundsätze
+
+> Die nachfolgende Tabelle beschreibt die fachlichen und technischen Inhalte der FHIR-Ressourcen Organization, Practitioner, PractitionerRole, MedicationRequest, MedicationDispense und Medication sowie deren enthaltene Datenelemente. Für jedes Datenelement wird dargestellt, um welchen Datentyp es sich handelt, welche fachliche Bedeutung das Merkmal besitzt und ob eine Ausleitung an das Forschungsdatenzentrum vorgesehen ist. Technische Referenzen und Strukturelemente können auch dann ausgeleitet werden, wenn ihnen kein eigenständiger wissenschaftlicher Erkenntniswert zukommt. Ihre Ausleitung erfolgt ausschließlich zur Sicherstellung der fachlichen Konsistenz und Nachvollziehbarkeit der übermittelten Daten. Daher ist die Bezeichnung “keine Ausleitung” so zu verstehen, dass die Inhaltsdaten entfernt werden. Teilweise ist eine Beibehaltung der technischen Struktur notwendig, um FHiR konforme Profile für die Weiterverarbeitung erzeugen zu können.
+>
+> Gründe für einen Ausschluss der Ausleitung liegen folgendermaßen:
+>
+> Freitextfelder werden grundsätzlich nicht ausgeleitet. Einzige Ausnahme ist hier die „BatchNumber“, da diese automatisiert befüllt wird und das Einbringen Personebezogener Daten ausgeschlossen ist.
+>
+> Felder, die grundsätzlich personenbezogene Daten enthalten, werden nicht ausgeleitet. Hierzu zählen sämtliche Informationen zum Leistungserbringer oder auch zum Versicherten selbst.
+>
+> ATC Codes wurden für die Ausleitung ausgeschlossen, da kein Bedarf von Seiten der Vertretung der Forschenden an den Inhalten angemeldet wurde.
 
 ## Organization
 

@@ -39,6 +39,8 @@ SYMBOL = {"grün": "🟢", "rot": "🔴"}
 
 SPALTEN = ["eigenschaft", "typ", "erklaerung", "ergebnis", "beispiel"]
 
+GRUNDSAETZE = "Grundsätze"
+
 EINLEITUNG = """\
 # Festlegungen der AG Pseudonymisierung: elektronische Medikationsliste
 
@@ -47,6 +49,7 @@ Ausleitungstabelle aus dem Dokument „Festlegungen zur Ausleitung von Daten an 
 - Zeilen und Spalten wie in der Word-Tabelle, Texte wörtlich; Änderungsmarkierungen sind angenommen.
 - 🟢 bzw. 🔴 gibt die Farbe der Ergebnis-Zelle wieder (grün = Ausleitung, rot = keine Ausleitung).
 - Die Spalte „FHIR-Pfad“ steht nicht im Dokument. Sie ist ergänzt, weil Unterelemente in der Word-Tabelle nicht eingerückt sind (z. B. `text` unter `address`).
+- „Grundsätze“ sind die Absätze vor der Tabelle, wörtlich.
 - Abgleich mit dem Word-Dokument: `tools/festlegungen/`.
 """
 
@@ -67,8 +70,16 @@ def zellentext(tc):
     return "\n".join(absaetze)
 
 
+def lies_grundsaetze(root):
+    """Absätze vor der Tabelle, die festlegen, was „keine Ausleitung“ heißt und was nie ausgeleitet wird."""
+    absaetze = [zellentext(p) for p in root.find(W + "body") if p.tag == W + "p"]
+    anfang = next(i for i, t in enumerate(absaetze) if t.startswith("Die nachfolgende Tabelle beschreibt"))
+    ende = next(i for i, t in enumerate(absaetze) if i > anfang and t.startswith("Die Spalte „Eigenschaft“"))
+    return [t for t in absaetze[anfang:ende] if t]
+
+
 def lies_word(pfad):
-    """Liefert Kopfzeile und Abschnitte der Tabelle: {Ressource: (Überschrift, [Zeilen])}."""
+    """Liefert Kopfzeile und Abschnitte der Tabelle: {Ressource: (Überschrift, [Zeilen])}, dazu die Grundsätze."""
     with zipfile.ZipFile(pfad) as z:
         root = ET.fromstring(z.read("word/document.xml"))
     tabelle = next(
@@ -92,15 +103,20 @@ def lies_word(pfad):
         zeile = dict(zip(SPALTEN, texte))
         zeile["markierung"] = MARKIERUNG.get(fill, fill or "")
         abschnitte[aktuell][1].append(zeile)
-    return kopf, abschnitte
+    return kopf, abschnitte, lies_grundsaetze(root)
 
 
 def lies_markdown(pfad):
-    """Liefert die Abschnitte der Markdown-Tabelle im selben Format wie lies_word, mit FHIR-Pfad je Zeile."""
+    """Liefert Abschnitte und Grundsätze im selben Format wie lies_word, mit FHIR-Pfad je Zeile."""
     abschnitte = {}
+    grundsaetze = []
     aktuell = None
     for zeile in Path(pfad).read_text(encoding="utf-8").splitlines():
-        if zeile.startswith("## "):
+        if zeile == f"## {GRUNDSAETZE}":
+            aktuell = GRUNDSAETZE
+        elif aktuell == GRUNDSAETZE and zeile.startswith("> "):
+            grundsaetze.append(zeile[2:])
+        elif zeile.startswith("## "):
             aktuell = zeile[3:].split()[0]
             abschnitte[aktuell] = (zeile[3:], [])
         elif aktuell and zeile.startswith("| ") and not zeile.startswith("| Eigenschaft"):
@@ -114,11 +130,13 @@ def lies_markdown(pfad):
             felder["markierung"] = markierung
             felder["pfad"] = zellen[5].strip("`")
             abschnitte[aktuell][1].append(felder)
-    return abschnitte
+    return abschnitte, grundsaetze
 
 
-def vergleiche(word, markdown):
+def vergleiche(word, markdown, word_grundsaetze, md_grundsaetze):
     fehler = []
+    if word_grundsaetze != md_grundsaetze:
+        fehler.append(f"{GRUNDSAETZE}:\n    Word:     {word_grundsaetze!r}\n    Markdown: {md_grundsaetze!r}")
     for name in word.keys() - markdown.keys():
         fehler.append(f"Abschnitt {name}: steht im Word-Dokument, fehlt im Markdown")
     for name in markdown.keys() - word.keys():
@@ -141,8 +159,9 @@ def vergleiche(word, markdown):
 
 
 def pruefe(docx, md):
-    _, word = lies_word(docx)
-    fehler = vergleiche(word, lies_markdown(md))
+    _, word, word_grundsaetze = lies_word(docx)
+    markdown, md_grundsaetze = lies_markdown(md)
+    fehler = vergleiche(word, markdown, word_grundsaetze, md_grundsaetze)
     for f in fehler:
         print(f)
     anzahl = sum(len(z) for _, z in word.values())
@@ -161,9 +180,12 @@ def erzeuge(docx, md):
     Der FHIR-Pfad steht nicht im Dokument und wird aus der bisherigen Markdown-Datei übernommen,
     passend nach Abschnitt und Eigenschaft. Zeilen ohne Gegenstück bleiben leer und werden gemeldet.
     """
-    kopf, word = lies_word(docx)
-    bisher = lies_markdown(md) if Path(md).exists() else {}
-    zeilen = [EINLEITUNG]
+    kopf, word, grundsaetze = lies_word(docx)
+    bisher = lies_markdown(md)[0] if Path(md).exists() else {}
+    zeilen = [EINLEITUNG, f"## {GRUNDSAETZE}", ""]
+    for absatz in grundsaetze:
+        zeilen += [f"> {absatz}", ">"]
+    zeilen[-1] = ""
     offen = []
     for name, (titel, felder) in word.items():
         # Gleich benannte Eigenschaften (z. B. coding, text) werden in ihrer Reihenfolge zugeordnet.

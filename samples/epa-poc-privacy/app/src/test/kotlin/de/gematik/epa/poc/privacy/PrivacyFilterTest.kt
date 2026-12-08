@@ -194,6 +194,61 @@ class PrivacyFilterTest {
         }
 
         @Test
+        fun `a closed slicing removes the entries of a slice it forbids`() {
+            val profile = profileOf(
+                "Medication",
+                element("Medication.code.coding") { slicing.rules = ElementDefinition.SlicingRules.CLOSED },
+                element("Medication.code.coding:pzn"),
+                element("Medication.code.coding:pzn.system") { fixed = UriType(PZN) },
+                element("Medication.code.coding:atc-de", max = "0"),
+                element("Medication.code.coding:atc-de.system") { fixed = UriType(ATC) },
+            )
+            val medication = Medication()
+            medication.code.addCoding(Coding(PZN, "9717395", null)).addCoding(Coding(ATC, "A02AD10", null))
+
+            val result = PrivacyFilter(profile, testPseudonymizer).filter(medication)
+
+            assertEquals(listOf(PZN), (result.resource as Medication).code.coding.map { it.system })
+            assertEquals(1, result.log.single { it.path == "Medication.code.coding:atc-de" }.affectedValues)
+        }
+
+        @Test
+        fun `a label on a closed slicing applies to all of its entries`() {
+            val profile = profileOf(
+                "Medication",
+                element("Medication.code.coding", max = "0", label = REDACT) { slicing.rules = ElementDefinition.SlicingRules.CLOSED },
+                element("Medication.code.coding:pzn"),
+                element("Medication.code.coding:pzn.system") { fixed = UriType(PZN) },
+            )
+            val medication = Medication()
+            medication.code.addCoding(Coding(PZN, "9717395", null))
+
+            val filtered = PrivacyFilter(profile, testPseudonymizer).filter(medication).resource as Medication
+
+            assertFalse(filtered.code.hasCoding())
+        }
+
+        @Test
+        fun `rejects a closed slicing on a choice element`() {
+            val profile = profileOf(
+                "MedicationRequest",
+                element("MedicationRequest.medication[x]") { slicing.rules = ElementDefinition.SlicingRules.CLOSED },
+                element("MedicationRequest.medication[x]:medicationReference"),
+            )
+
+            assertThrows(UnsupportedProfileException::class.java) { PrivacyFilter(profile, testPseudonymizer) }
+        }
+
+        @Test
+        fun `removes a medication given as a code instead of a reference`() {
+            val request = MedicationRequest().setMedication(CodeableConcept().setText("Maaloxan"))
+
+            val filtered = filterWithResearchProfile(request).resource as MedicationRequest
+
+            assertFalse(filtered.hasMedication())
+        }
+
+        @Test
         fun `keeps only the released codings in every ingredient`() {
             val medication = Medication()
             repeat(2) {
@@ -437,6 +492,44 @@ class PrivacyFilterTest {
         }
 
         @Test
+        fun `drops a sub-extension the profile does not declare`() {
+            val request = MedicationRequest()
+            request.addExtension(
+                Extension(declared).apply {
+                    addExtension("indicator", BooleanType(true))
+                    addExtension("bemerkung", StringType("Freitext"))
+                },
+            )
+
+            val filtered = filterWithResearchProfile(request).resource as MedicationRequest
+
+            assertEquals(listOf("indicator"), filtered.extension.single().extension.map { it.url })
+        }
+
+        @Test
+        fun `recognises a sub-extension by its fixed url`() {
+            val profile = profileOf(
+                "MedicationRequest",
+                element("MedicationRequest.extension:mp") { addType().addProfile(declared) },
+                element("MedicationRequest.extension:mp.extension:anzeiger"),
+                element("MedicationRequest.extension:mp.extension:anzeiger.url") { fixed = UriType("indicator") },
+            )
+            val request = MedicationRequest()
+            request.addExtension(Extension(declared).apply { addExtension("indicator", BooleanType(true)) })
+
+            val filtered = PrivacyFilter(profile, testPseudonymizer).filter(request).resource as MedicationRequest
+
+            assertEquals(listOf("indicator"), filtered.extension.single().extension.map { it.url })
+        }
+
+        @Test
+        fun `rejects a sub-extension slice whose extension is not declared`() {
+            val profile = profileOf("MedicationRequest", element("MedicationRequest.extension:mp.extension:id", max = "0"))
+
+            assertThrows(UnsupportedProfileException::class.java) { PrivacyFilter(profile, testPseudonymizer) }
+        }
+
+        @Test
         fun `drops an extension slice the profile forbids`() {
             val profile = profileOf(
                 "MedicationRequest",
@@ -599,13 +692,15 @@ class PrivacyFilterTest {
         }
 
         @Test
-        fun `keeps tags that are not source profile tags`() {
+        fun `drops tags and security labels of the source`() {
             val medication = Medication()
-            medication.meta.addTag("https://example.org/tags", "keep", null)
+            medication.meta.addTag("https://example.org/tags", "intern", null)
+            medication.meta.addSecurity("http://terminology.hl7.org/CodeSystem/v3-Confidentiality", "N", null)
 
             val meta = filterWithResearchProfile(medication).resource!!.meta
 
-            assertEquals(listOf("keep"), meta.tag.map { it.code })
+            assertEquals(emptyList<String>(), meta.tag.map { it.code })
+            assertEquals(listOf(CODE_PSEUDED), meta.security.map { it.code })
         }
     }
 

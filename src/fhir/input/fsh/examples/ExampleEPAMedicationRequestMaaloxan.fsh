@@ -1,22 +1,20 @@
-// Full Maaloxan MedicationRequest — pre-redaction reference.
 Instance: ExampleEPAMedicationRequestMaaloxan
 InstanceOf: EPAMedicationRequest
 Usage: #example
 Description: "Full Maaloxan MedicationRequest — pre-redaction reference."
 
-// meta.source names the originating system and is therefore redacted.
 * meta.source = "https://praxis-mustermann.example/fhir"
 * meta.versionId = "3"
 * meta.lastUpdated = "2025-09-06T10:15:00+02:00"
+* meta.tag[+] = https://praxis-mustermann.example/fhir/tags#intern
+* meta.security[+] = http://terminology.hl7.org/CodeSystem/v3-Confidentiality#N "normal"
 
 * implicitRules = "https://praxis-mustermann.example/fhir/implicit-rules"
 * language = #de-DE
 
-// The narrative restates redacted content and is therefore redacted as a whole.
 * text.status = #generated
 * text.div = "<div xmlns=\"http://www.w3.org/1999/xhtml\" lang=\"de-DE\" xml:lang=\"de-DE\">Verordnung Maaloxan für X110411319 durch Dr. Max Manfred Mustermann: Morgens 1 Tablette einnehmen</div>"
 
-// Explicitly defined extension slices are copied; others are filtered out.
 * extension[multiplePrescription].extension[indicator].valueBoolean = true
 * extension[multiplePrescription].extension[counter].valueRatio.numerator.value = 1
 * extension[multiplePrescription].extension[counter].valueRatio.denominator.value = 4
@@ -33,7 +31,7 @@ Description: "Full Maaloxan MedicationRequest — pre-redaction reference."
 * identifier[RxPrescriptionProcessIdentifier].value = "160.100.000.000.011.09_20250906"
 * identifier[RxOriginatorProcessIdentifier].value = "59b9fa64-4ca1-4bd2-8388-652d0fec32b2_160.100.000.000.011.09"
 
-* status = #completed
+* status = #stopped
 * statusReason = http://terminology.hl7.org/CodeSystem/medicationrequest-status-reason#altchoice "Try another treatment first"
 * intent = #filler-order
 * category = http://terminology.hl7.org/CodeSystem/medicationrequest-category#community "Community"

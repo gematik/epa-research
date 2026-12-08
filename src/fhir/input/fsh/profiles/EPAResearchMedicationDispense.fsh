@@ -2,35 +2,29 @@ Profile: EPAResearchMedicationDispense
 Id: epa-research-medication-dispense
 Parent: MedicationDispense
 Title: "MedicationDispense-Profil für ePA-Forschungsdaten"
-Description: "Pseudonymisiertes Gegenstück zu EPAMedicationDispense für den ePA-Forschungsdatensatz. Übernommen werden nur die von der AG Pseudonymisierung zur Ausleitung freigegebenen Elemente; patientenbezogene Referenzen werden pseudonymisiert, alle übrigen Elemente entfernt; nur explizit deklarierte Extensions werden aus der Quellinstanz übernommen."
+Description: "Pseudonymisiertes Gegenstück zu EPAMedicationDispense für den ePA-Forschungsdatensatz. Übernommen werden nur die von der AG Pseudonymisierung zur Ausleitung freigegebenen Elemente, dazu subject pseudonymisiert und status als Platzhalter; alle übrigen Elemente und nicht deklarierte Extensions werden entfernt."
 
 * insert Meta
 * insert MetaSourceProfile
 
-// Only elements the AG Pseudonymisierung marked for export are passed on; every other element is removed.
 * implicitRules 0..0
   * insert PrivacyLabelRedact
 
 * language 0..0
   * insert PrivacyLabelRedact
 
-// The narrative repeats the content of the resource in free text, including what is redacted below.
 * text 0..0
   * insert PrivacyLabelRedact
 
-// No research profile describes resources contained here, so none may be passed on.
 * contained 0..0
   * insert PrivacyLabelRedact
 
-// The E-Rezept-ID in identifier is also known to practice, pharmacy and billing and would allow re-identification.
 * identifier 0..0
   * insert PrivacyLabelRedact
 
 * partOf 0..0
   * insert PrivacyLabelRedact
 
-// status ist 1..1 mit required binding — REDACT ist nicht möglich; der Platzhalter
-// muss ein gültiger Code aus medicationdispense-status sein.
 * status = #unknown
   * insert PrivacyLabelAnonymizeCode(unknown)
 
@@ -40,7 +34,9 @@ Description: "Pseudonymisiertes Gegenstück zu EPAMedicationDispense für den eP
 * category 0..0
   * insert PrivacyLabelRedact
 
-// Released references carry the link only; an identifier next to it would be a business key of the target.
+* medicationCodeableConcept 0..0
+  * insert PrivacyLabelRedact
+
 * medicationReference.identifier 0..0
   * insert PrivacyLabelRedact
 
@@ -56,15 +52,13 @@ Description: "Pseudonymisiertes Gegenstück zu EPAMedicationDispense für den eP
 * supportingInformation 0..0
   * insert PrivacyLabelRedact
 
-// performer is 1..1 in EPAMedicationDispense but 0..* in the R4 parent of this profile, so it can go entirely.
 * performer 0..0
   * insert PrivacyLabelRedact
 
 * location 0..0
   * insert PrivacyLabelRedact
 
-// Not released until the AG Pseudonymisierung decides on linking dispensations to their prescription.
-* authorizingPrescription 0..0
+* authorizingPrescription.identifier 0..0
   * insert PrivacyLabelRedact
 
 * type 0..0
@@ -94,7 +88,6 @@ Description: "Pseudonymisiertes Gegenstück zu EPAMedicationDispense für den eP
 * dosageInstruction.patientInstruction 0..0
   * insert PrivacyLabelRedact
 
-// substitution is released for the flag whether the dispensed medication was substituted only.
 * substitution.type 0..0
   * insert PrivacyLabelRedact
 
@@ -109,5 +102,3 @@ Description: "Pseudonymisiertes Gegenstück zu EPAMedicationDispense für den eP
 
 * eventHistory 0..0
   * insert PrivacyLabelRedact
-
-// Explicitly defined extension slices are copied; others are filtered out.

@@ -7,23 +7,27 @@
 ### changes
 - all research profiles pass on only the elements the AG Pseudonymisierung released for export (see `docs/festlegungen_medikationsliste.md`); every other element is redacted
   - `implicitRules`, `language`, `identifier`, `meta.versionId` and `meta.lastUpdated` are redacted
-  - the `identifier` of released references (`medication[x]`, `manufacturer`, `ingredient.itemReference`) is redacted
+  - the `identifier` of released references (`medication[x]`, `authorizingPrescription`, `manufacturer`, `ingredient.itemReference`) is redacted
+  - `meta.tag` and `meta.security` are closed slicings: tags and security labels of the source are removed
 - EPAResearchMedication
   - `code.coding`, `form.coding` and `ingredient.itemCodeableConcept.coding` are closed slicings: only PZN and ASK (code, ingredient) and EDQM and KBV dose form (form) are retained; the `atc-de` slices are replaced by this
   - extensions `isVaccine`, `drugCategory` and `normSizeCode` are no longer retained; only `type` is
   - `ingredient.isActive` and `batch.expirationDate` are redacted
 - EPAResearchMedicationRequest
   - `statusReason`, `category`, `priority`, `doNotPerform`, `reported[x]`, `encounter`, `supportingInformation`, `performer`, `performerType`, `reasonCode`, `reasonReference`, `instantiatesCanonical`, `instantiatesUri`, `basedOn`, `groupIdentifier`, `courseOfTherapyType`, `insurance`, `priorPrescription`, `detectedIssue` and `eventHistory` are redacted
-  - `dispenseRequest` retains `quantity` and `expectedSupplyDuration` only; `substitution` retains `allowed[x]` only
-  - sub-extension `id` of `multiplePrescription` is redacted
+  - `medicationCodeableConcept` and `substitution.allowedCodeableConcept` are redacted
+  - `dispenseRequest` retains `quantity` and `expectedSupplyDuration` only; `substitution` retains `allowedBoolean` only
+  - `multiplePrescription` retains the sub-extensions `indicator`, `counter` and `period` only
 - EPAResearchMedicationDispense
-  - `partOf`, `statusReason[x]`, `category`, `context`, `supportingInformation`, `authorizingPrescription`, `type`, `quantity`, `daysSupply`, `whenPrepared`, `detectedIssue` and `eventHistory` are redacted
+  - `medicationCodeableConcept`, `partOf`, `statusReason[x]`, `category`, `context`, `supportingInformation`, `type`, `quantity`, `daysSupply`, `whenPrepared`, `detectedIssue` and `eventHistory` are redacted
   - `performer` is redacted as a whole instead of being anonymised
   - `substitution` retains `wasSubstituted` only
 - guide (Leitfaden)
   - entries of a closed slicing that fit none of its slices are removed
+  - sub-extensions of a complex extension are removed unless the P-Profil declares them
 - sample epa-poc-privacy
-  - supports closed slicings and sub-extensions of complex extensions
+  - supports closed slicings; rejects closed slicings on choice elements and slices
+  - removes undeclared sub-extensions of complex extensions
   - single-valued backbone elements (e.g. `dispenseRequest.initialFill`) are removed reliably
   - `meta.versionId` is removed from the resource id as well
 

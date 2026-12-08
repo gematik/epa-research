@@ -1,13 +1,11 @@
-// Redacted version of full EPA MedicationRequest
 Instance: ExampleEPAResearchMedicationRequestMaaloxan
 InstanceOf: EPAResearchMedicationRequest
 Usage: #example
 Description: "Maaloxan MedicationRequest after EPAResearchMedicationRequest redaction rules."
 
 * meta.tag[TagSourceProfile].code = #"https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request"
-* meta.security = http://terminology.hl7.org/CodeSystem/v3-ObservationValue#PSEUDED "pseudonymized"
+* meta.security[pseudonymized] = http://terminology.hl7.org/CodeSystem/v3-ObservationValue#PSEUDED "pseudonymized"
 
-// Explicitly defined extension slices are copied; others are filtered out.
 * extension[multiplePrescription].extension[indicator].valueBoolean = true
 * extension[multiplePrescription].extension[counter].valueRatio.numerator.value = 1
 * extension[multiplePrescription].extension[counter].valueRatio.denominator.value = 4
