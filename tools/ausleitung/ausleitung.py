@@ -192,6 +192,8 @@ def bewerte(knoten, geerbt=None, tiefe=0):
 
     if geerbt and geerbt[0] in ("entfernt", "entfernt-geerbt", "nicht-deklariert"):
         knoten.status, knoten.grund = "entfernt-geerbt", f"weil {geerbt[1]} entfernt wird"
+    elif geerbt and geerbt[0] == "pseud-entfernt":
+        knoten.status, knoten.grund = "entfernt-geerbt", f"weil {geerbt[1]} durch die Job-Nummer ersetzt wird"
     elif geerbt and geerbt[0] in ("ersetzt", "ersetzt-geerbt"):
         knoten.status, knoten.grund = "ersetzt-geerbt", f"weil {geerbt[1]} ersetzt wird"
     elif geerbt and geerbt[0] == "pseud-identifier":
@@ -235,7 +237,7 @@ def bewerte(knoten, geerbt=None, tiefe=0):
     elif knoten.status in ("entfernt", "nicht-deklariert", "ersetzt"):
         weiter = (knoten.status, relativ or knoten.id)
     elif knoten.status in ("entfernt-geerbt", "ersetzt-geerbt"):
-        weiter = geerbt
+        weiter = ("pseud-entfernt", geerbt[1]) if geerbt[0].startswith("pseud") else geerbt
     for kind in knoten.kinder:
         bewerte(kind, weiter, tiefe + 1)
 
@@ -272,12 +274,24 @@ def hat_diff(knoten):
     return knoten.diff is not None or any(hat_diff(k) for k in knoten.kinder)
 
 
-def zaehle(knoten, zaehler):
-    if knoten.art != "typ" or not knoten.kinder:
-        zaehler[knoten.status] = zaehler.get(knoten.status, 0) + 1
-    for k in knoten.kinder:
-        zaehle(k, zaehler)
-    return zaehler
+ZAEHLUNG = {
+    "ausgeleitet": {"aus", "technisch"},
+    "teilweise ausgeleitet": {"teilweise", "nur-slices", "nur-deklariert"},
+    "Platzhalter": {"ersetzt"},
+    "Job-Nummer": {"pseud"},
+    "entfernt": {"entfernt", "nicht-deklariert"},
+}
+
+
+def zaehle(wurzel):
+    """Elemente der ersten Ebene wie in der Tabelle der AG; Extensions zählen je deklariertem Slice."""
+    elemente = []
+    for k in wurzel.kinder:
+        if k.name in EXTENSIONS:
+            elemente += [s for s in k.kinder if s.art == "slice"]
+        else:
+            elemente.append(k)
+    return {art: sum(1 for k in elemente if k.status in stati) for art, stati in ZAEHLUNG.items()}
 
 
 def chips(knoten):
@@ -402,9 +416,9 @@ def seite(baeume):
         ziel = f"p{nr}"
         aktiv = " aktiv" if nr == 0 else ""
         reiter.append(f'<button class="{aktiv.strip()}" data-ziel="{ziel}">{html.escape(profil["name"])}</button>')
-        zaehler = zaehle(baum.wurzel, {})
-        zusammen = "".join(f"<b>{STATUS_TEXT[s]}{' (geerbt)' if s.endswith('geerbt') else ''}: {n}</b>"
-                           for s, n in sorted(zaehler.items(), key=lambda x: -x[1]))
+        zaehler = zaehle(baum.wurzel)
+        zusammen = f"Elemente der ersten Ebene ({sum(zaehler.values())}): " + "".join(
+            f"<b>{art}: {n}</b>" for art, n in zaehler.items() if n)
         kopf = (f'<p class="zusammen">{html.escape(profil["url"])} · Version {html.escape(profil.get("version", "?"))} · '
                 f'Basis {html.escape(profil["baseDefinition"].rsplit("/", 1)[-1])} R4</p><p class="zusammen">{zusammen}</p>')
         abschnitte.append(f'<section id="{ziel}" class="{aktiv.strip()}">{kopf}{rendere(baum.wurzel)}</section>')
