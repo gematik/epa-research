@@ -2,52 +2,67 @@ Profile: EPAResearchMedication
 Id: epa-research-medication
 Parent: Medication
 Title: "Medication-Profil für ePA-Forschungsdaten"
-Description: "Pseudonymisiertes Gegenstück zu EPAMedication für den ePA-Forschungsdatensatz. Identifizierende Elemente werden entfernt oder anonymisiert; nur explizit deklarierte Extensions werden aus der Quellinstanz übernommen."
+Description: "Pseudonymisiertes Gegenstück zu EPAMedication für den ePA-Forschungsdatensatz. Übernommen werden nur die von der AG Pseudonymisierung zur Ausleitung freigegebenen Elemente, Kodierungen nur aus den freigegebenen CodeSystems; alle übrigen Elemente und nicht deklarierte Extensions werden entfernt."
 
 * insert Meta
 * insert MetaSourceProfile
 
-// The narrative repeats the content of the resource in free text, including what is redacted below.
+* implicitRules 0..0
+  * insert PrivacyLabelRedact
+
+* language 0..0
+  * insert PrivacyLabelRedact
+
 * text 0..0
   * insert PrivacyLabelRedact
 
-// only Medication's status is 0..1 and can be redacted to absence
+* identifier 0..0
+  * insert PrivacyLabelRedact
+
 * status 0..0
   * insert PrivacyLabelRedact
 
 * code.coding ^slicing.discriminator.type = #value
-* code.coding ^slicing.discriminator.path = "$this"
-* code.coding ^slicing.rules = #open
-
-* code.coding contains atc-de 0..0
-// REDACT is attached to the atc-de slice only — not to code.coding itself.
-// Only the ATC-DE coding is removed; PZN and ASK codings are retained intentionally.
-* code.coding[atc-de]
-  * insert PrivacyLabelRedact
-* code.coding[atc-de].system = "http://fhir.de/CodeSystem/bfarm/atc"
+* code.coding ^slicing.discriminator.path = "system"
+* code.coding ^slicing.rules = #closed
+* code.coding contains pzn 0..* and ask 0..*
+* code.coding[pzn].system = "http://fhir.de/CodeSystem/ifa/pzn"
+* code.coding[ask].system = "http://fhir.de/CodeSystem/ask"
 
 * code.text 0..0
   * insert PrivacyLabelRedact
 
+* manufacturer.identifier 0..0
+  * insert PrivacyLabelRedact
+
+* ingredient.itemReference.identifier 0..0
+  * insert PrivacyLabelRedact
+
+* form.coding ^slicing.discriminator.type = #value
+* form.coding ^slicing.discriminator.path = "system"
+* form.coding ^slicing.rules = #closed
+* form.coding contains edqm 0..* and kbvDarreichungsform 0..*
+* form.coding[edqm].system = "http://standardterms.edqm.eu"
+* form.coding[kbvDarreichungsform].system = "https://fhir.kbv.de/CodeSystem/KBV_CS_SFHIR_KBV_DARREICHUNGSFORM"
+
 * form.text 0..0
   * insert PrivacyLabelRedact
 
-* ingredient.itemCodeableConcept.coding ^slicing.discriminator.type = #value
-* ingredient.itemCodeableConcept.coding ^slicing.discriminator.path = "$this"
-* ingredient.itemCodeableConcept.coding ^slicing.rules = #open
-
-* ingredient.itemCodeableConcept.coding contains atc-de 0..0
-* ingredient.itemCodeableConcept.coding[atc-de]
+* ingredient.isActive 0..0
   * insert PrivacyLabelRedact
-* ingredient.itemCodeableConcept.coding[atc-de].system = "http://fhir.de/CodeSystem/bfarm/atc"
+
+* ingredient.itemCodeableConcept.coding ^slicing.discriminator.type = #value
+* ingredient.itemCodeableConcept.coding ^slicing.discriminator.path = "system"
+* ingredient.itemCodeableConcept.coding ^slicing.rules = #closed
+* ingredient.itemCodeableConcept.coding contains ask 0..* and pzn 0..*
+* ingredient.itemCodeableConcept.coding[ask].system = "http://fhir.de/CodeSystem/ask"
+* ingredient.itemCodeableConcept.coding[pzn].system = "http://fhir.de/CodeSystem/ifa/pzn"
 
 * ingredient.itemCodeableConcept.text 0..0
   * insert PrivacyLabelRedact
 
-// Explicitly defined extension slices are copied; others are filtered out.
-// packaging and manufacturingInstructions are free text and stay filtered.
+* batch.expirationDate 0..0
+  * insert PrivacyLabelRedact
+
 * extension contains
-  MedicationIsVaccineExtension named isVaccine 0..1 MS and
-  DrugCategoryExtension named drugCategory 0..1 MS and
-  ExtensionNormgroesseDeBasis named normSizeCode 0..1 MS and
   EPAMedicationTypeExtension named type 0..1 MS

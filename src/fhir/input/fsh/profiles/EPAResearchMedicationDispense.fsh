@@ -2,23 +2,43 @@ Profile: EPAResearchMedicationDispense
 Id: epa-research-medication-dispense
 Parent: MedicationDispense
 Title: "MedicationDispense-Profil für ePA-Forschungsdaten"
-Description: "Pseudonymisiertes Gegenstück zu EPAMedicationDispense für den ePA-Forschungsdatensatz. Patientenbezogene Referenzen werden pseudonymisiert; identifizierende Sub-Felder strukturell erhaltener Elemente werden anonymisiert oder entfernt; nur explizit deklarierte Extensions werden aus der Quellinstanz übernommen."
+Description: "Pseudonymisiertes Gegenstück zu EPAMedicationDispense für den ePA-Forschungsdatensatz. Übernommen werden nur die von der AG Pseudonymisierung zur Ausleitung freigegebenen Elemente, dazu subject pseudonymisiert und status als Platzhalter; alle übrigen Elemente und nicht deklarierte Extensions werden entfernt."
 
 * insert Meta
 * insert MetaSourceProfile
 
-// The narrative repeats the content of the resource in free text, including what is redacted below.
+* implicitRules 0..0
+  * insert PrivacyLabelRedact
+
+* language 0..0
+  * insert PrivacyLabelRedact
+
 * text 0..0
   * insert PrivacyLabelRedact
 
-// No research profile describes resources contained here, so none may be passed on.
 * contained 0..0
   * insert PrivacyLabelRedact
 
-// status ist 1..1 mit required binding — REDACT ist nicht möglich; der Platzhalter
-// muss ein gültiger Code aus medicationdispense-status sein.
+* identifier 0..0
+  * insert PrivacyLabelRedact
+
+* partOf 0..0
+  * insert PrivacyLabelRedact
+
 * status = #unknown
   * insert PrivacyLabelAnonymizeCode(unknown)
+
+* statusReason[x] 0..0
+  * insert PrivacyLabelRedact
+
+* category 0..0
+  * insert PrivacyLabelRedact
+
+* medicationCodeableConcept 0..0
+  * insert PrivacyLabelRedact
+
+* medicationReference.identifier 0..0
+  * insert PrivacyLabelRedact
 
 * subject
   * insert PrivacyLabelPseudonymize
@@ -26,17 +46,31 @@ Description: "Pseudonymisiertes Gegenstück zu EPAMedicationDispense für den eP
 * subject.display 0..0
   * insert PrivacyLabelRedact
 
-// performer is 1..1 in upstream EPAMedicationDispense — cannot be redacted to absence.
-// Approach 1 (leaf-level ANONY): keep the Reference structure, anonymize the
-// human-readable display, and redact the identifying sub-fields.
-* performer.actor.display = "ANONYMIZED"
-  * insert PrivacyLabelAnonymizeString(ANONYMIZED)
-* performer.actor.reference 0..0
+* context 0..0
   * insert PrivacyLabelRedact
-* performer.actor.identifier 0..0
+
+* supportingInformation 0..0
+  * insert PrivacyLabelRedact
+
+* performer 0..0
   * insert PrivacyLabelRedact
 
 * location 0..0
+  * insert PrivacyLabelRedact
+
+* authorizingPrescription.identifier 0..0
+  * insert PrivacyLabelRedact
+
+* type 0..0
+  * insert PrivacyLabelRedact
+
+* quantity 0..0
+  * insert PrivacyLabelRedact
+
+* daysSupply 0..0
+  * insert PrivacyLabelRedact
+
+* whenPrepared 0..0
   * insert PrivacyLabelRedact
 
 * destination 0..0
@@ -54,7 +88,17 @@ Description: "Pseudonymisiertes Gegenstück zu EPAMedicationDispense für den eP
 * dosageInstruction.patientInstruction 0..0
   * insert PrivacyLabelRedact
 
+* substitution.type 0..0
+  * insert PrivacyLabelRedact
+
+* substitution.reason 0..0
+  * insert PrivacyLabelRedact
+
 * substitution.responsibleParty 0..0
   * insert PrivacyLabelRedact
 
-// Explicitly defined extension slices are copied; others are filtered out.
+* detectedIssue 0..0
+  * insert PrivacyLabelRedact
+
+* eventHistory 0..0
+  * insert PrivacyLabelRedact

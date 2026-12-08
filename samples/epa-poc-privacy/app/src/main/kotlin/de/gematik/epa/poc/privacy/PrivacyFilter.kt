@@ -77,7 +77,8 @@ typealias ResearchProfileLookup = (Resource) -> StructureDefinition?
 /**
  * Turns a resource into its pseudonymised counterpart as described by a research profile:
  * every element carrying a privacy label is redacted, anonymised or pseudonymised, elements
- * the profile forbids (`max = 0`) are removed, and extensions the profile does not declare are dropped.
+ * the profile forbids (`max = 0`) are removed, entries of a closed slicing that fit none of its
+ * slices are removed, and extensions the profile does not declare are dropped.
  * Contained resources are filtered like standalone ones, by the research profile for their resource type.
  *
  * Only the profile's differential is read, so the research profiles must state all of their
@@ -95,11 +96,11 @@ class PrivacyFilter(
     private val rules: List<Rule> = profile.differential.element.mapNotNull(::ruleFor)
         .sortedBy { it.method == PrivacyFilterMethod.Pseudonymize }
 
-    /** Extension URLs the profile admits, keyed by the path of the `extension` element they are sliced on. */
-    private val declaredExtensionUrls: Map<String, Set<String>> = profile.differential.element
+    /** Extension slices the profile admits by url, keyed by the [extensionKey] of the `extension` element they are sliced on. */
+    private val declaredExtensions: Map<String, Map<String, String>> = profile.differential.element
         .filter { it.sliceName != null && it.max != "0" && it.path.substringAfterLast('.') in EXTENSION_PROPERTIES }
-        .groupBy({ it.path }, { it.extensionProfileUrls })
-        .mapValues { (_, urls) -> urls.flatten().toSet() }
+        .groupBy { extensionKey(it.id.substringBeforeLast(':')) }
+        .mapValues { (_, slices) -> slices.flatMap { slice -> slice.extensionUrls(profile).map { it to extensionKey(slice.id) } }.toMap() }
 
     /** One filter per research profile, so that the profile of a contained type is read only once. */
     private val containedFilters = mutableMapOf<String, PrivacyFilter>()
@@ -143,6 +144,7 @@ class PrivacyFilter(
             label != null -> methodOf(label, element)
             // The cardinality already mandates absence, with or without a label.
             element.max == "0" -> PrivacyFilterMethod.Redact
+            element.isClosedSlicing() -> return closedSlicingRuleFor(element)
             else -> return null
         }
         val dummyValue = label?.getExtensionByUrl("dummyValue")?.value
@@ -151,6 +153,22 @@ class PrivacyFilter(
         }
         return Rule(element.id, method, ElementPath.of(element, profile), dummyValue)
     }
+
+    private fun closedSlicingRuleFor(element: ElementDefinition): Rule {
+        if (element.sliceName != null || element.path.endsWith("[x]")) {
+            throw UnsupportedProfileException("${element.id}: closed slicing is supported on unsliced, non-choice elements only")
+        }
+        val slices = profile.differential.element
+            .filter { it.id == "${element.id}:${it.sliceName}" }
+            .map { ElementPath.of(it, profile) }
+        return Rule(element.id, PrivacyFilterMethod.Redact, ElementPath.of(element, profile), null) { value ->
+            slices.any { it.lastStepAdmits(value) }
+        }
+    }
+
+    private fun ElementDefinition.isClosedSlicing(): Boolean =
+        hasSlicing() && slicing.rules == ElementDefinition.SlicingRules.CLOSED &&
+            path.substringAfterLast('.') !in EXTENSION_PROPERTIES
 
     private fun methodOf(label: Extension, element: ElementDefinition): PrivacyFilterMethod {
         val policy = (label.getExtensionByUrl("obligationPolicy")?.value as? Coding)?.code
@@ -163,6 +181,7 @@ class PrivacyFilter(
         val method: PrivacyFilterMethod,
         private val path: ElementPath,
         private val dummyValue: Type?,
+        private val admitted: ((Base) -> Boolean)? = null,
     ) {
         fun apply(resource: Resource): PrivacyFilterLogEntry =
             try {
@@ -172,7 +191,11 @@ class PrivacyFilter(
                     PrivacyFilterMethod.Pseudonymize -> pseudonymizeIn(resource)
                 }
                 logger.info("{} {}: {} value(s)", method, elementId, affected)
-                val outcome = if (affected == 0) "not present" else "$affected value(s)"
+                val outcome = when {
+                    admitted != null -> "$affected value(s) outside the slices"
+                    affected == 0 -> "not present"
+                    else -> "$affected value(s)"
+                }
                 PrivacyFilterLogEntry(PrivacyLogSeverity.INFO, method, elementId, "$method, $outcome", affected)
             } catch (e: Exception) {
                 logger.error("{} {} failed", method, elementId, e)
@@ -180,7 +203,7 @@ class PrivacyFilter(
             }
 
         private fun redactIn(resource: Resource): Int =
-            path.find(resource).onEach { it.parent.removeValue(it.property, it.value) }.size
+            path.find(resource).filterNot { admitted?.invoke(it.value) == true }.onEach { it.parent.removeValue(it.property, it.value) }.size
 
         /**
          * Writes the placeholder wherever the parent element exists, also when the element itself
@@ -212,19 +235,20 @@ class PrivacyFilter(
     }
 
     /**
-     * Extensions can sit on any element, including primitives, so the whole tree is walked.
-     * Extensions that are kept are kept whole; contained resources are filtered on their own.
+     * Extensions can sit on any element, including primitives and other extensions, so the whole tree is walked.
+     * Contained resources are filtered on their own.
      */
-    private fun removeUndeclaredExtensions(base: Base, path: String) {
+    private fun removeUndeclaredExtensions(base: Base, key: String) {
         for ((property, extensions) in base.extensionLists()) {
-            val declared = declaredExtensionUrls["$path.$property"].orEmpty()
+            val declared = declaredExtensions["$key.$property"].orEmpty()
             extensions.removeAll { it.url !in declared }
+            extensions.forEach { removeUndeclaredExtensions(it, declared.getValue(it.url)) }
         }
         for (property in base.children()) {
             if (property.name in EXTENSION_PROPERTIES) continue
             property.values
                 .filterNot { it is Resource }
-                .forEach { removeUndeclaredExtensions(it, "$path.${property.name}") }
+                .forEach { removeUndeclaredExtensions(it, "$key.${property.name}") }
         }
     }
 
@@ -233,6 +257,8 @@ class PrivacyFilter(
         val sourceProfiles = meta.profile.map { Coding(SYSTEM_SOURCE_PROFILE, it.value, null) }
         meta.tag = meta.tag.filter { it.system != SYSTEM_SOURCE_PROFILE } + sourceProfiles
         meta.profile = listOf(CanonicalType(profile.url))
+        // HAPI also keeps the version in the resource id and writes it back as meta.versionId when encoding.
+        if (!meta.hasVersionId()) resource.idElement = resource.idElement.toVersionless()
         // FHIR forbids security labels on contained resources (dom-5); the container's label covers them.
         if (!isContained && meta.security.none { it.system == SYSTEM_PSEUDED && it.code == CODE_PSEUDED }) {
             meta.addSecurity(SYSTEM_PSEUDED, CODE_PSEUDED, "pseudonymized")
@@ -244,10 +270,22 @@ class PrivacyFilter(
     }
 }
 
+/** An element id with the slices left out, except those on extensions: sub-extensions belong to their extension. */
+private fun extensionKey(elementId: String): String =
+    elementId.split('.').joinToString(".") { segment ->
+        if (segment.substringBefore(':') in EXTENSION_PROPERTIES) segment else segment.substringBefore(':')
+    }
+
 /** HAPI lists a choice element as `item` but removes and sets it as `item[x]`. */
 private fun Base.declaredName(property: String): String = getNamedProperty(property).name
 
-private fun Base.removeValue(property: String, value: Base) = removeChild(declaredName(property), value)
+private fun Base.removeValue(property: String, value: Base) {
+    val name = declaredName(property)
+    removeChild(name, value)
+    // HAPI's removeChild leaves single-valued backbone elements in place (e.g. dispenseRequest.initialFill).
+    val remaining = getNamedProperty(name)
+    if (remaining.maxCardinality == 1 && remaining.hasValues()) setProperty(name, null)
+}
 
 /** Read from the typed accessors because `children()` omits `extension` on HAPI's BackboneType (e.g. Dosage). */
 private fun Base.extensionLists(): Map<String, MutableList<Extension>> = buildMap {

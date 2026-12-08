@@ -1,19 +1,25 @@
-// Full Maaloxan EPAMedication — pre-redaction reference.
 Instance: ExampleEPAMedicationMaaloxan
 InstanceOf: EPAMedication
 Usage: #example
 Description: "Full Maaloxan EPAMedication — pre-redaction reference."
 
-// meta.source names the originating system and is therefore redacted.
 * meta.source = "https://apotheke.example/fhir"
+* meta.versionId = "1"
+* meta.lastUpdated = "2025-10-29T14:30:00+01:00"
+* meta.tag[+] = https://apotheke.example/fhir/tags#intern
+* meta.security[+] = http://terminology.hl7.org/CodeSystem/v3-Confidentiality#N "normal"
 
-// The narrative restates redacted content and is therefore redacted as a whole.
+* implicitRules = "https://apotheke.example/fhir/implicit-rules"
+* language = #de-DE
+
 * text.status = #generated
-* text.div = "<div xmlns=\"http://www.w3.org/1999/xhtml\">Maaloxan® 25 mVal Sodbrennen Kautabletten Lemon, Sanofi-Aventis Deutschland GmbH, Charge LOT-2024-A0042</div>"
+* text.div = "<div xmlns=\"http://www.w3.org/1999/xhtml\" lang=\"de-DE\" xml:lang=\"de-DE\">Maaloxan® 25 mVal Sodbrennen Kautabletten Lemon, Sanofi-Aventis Deutschland GmbH, Charge LOT-2024-A0042</div>"
 
-// Explicitly defined extension slices are copied; others are filtered out.
 * extension[rxPrescriptionProcessIdentifier].valueIdentifier.system = "https://gematik.de/fhir/epa-medication/sid/rx-prescription-process-identifier"
 * extension[rxPrescriptionProcessIdentifier].valueIdentifier.value = "160.100.000.000.011.09_20250906"
+* identifier[EPAMedicationUniqueIdentifier].value = "6E36794F8327D7B96B74DC7E29FFCB49CC2CD859EBB58251DC1FB4456BEF92A9"
+* identifier[RxOriginatorProcessIdentifier].value = "59b9fa64-4ca1-4bd2-8388-652d0fec32b2_160.100.000.000.011.09"
+
 * extension[isVaccine].valueBoolean = false
 * extension[drugCategory].valueCoding.system = "https://gematik.de/fhir/epa-medication/CodeSystem/epa-drug-category-cs"
 * extension[drugCategory].valueCoding.code = #00
@@ -24,10 +30,6 @@ Description: "Full Maaloxan EPAMedication — pre-redaction reference."
 * extension[packaging].valueString = "Packung mit 30 Kautabletten"
 * extension[manufacturingInstructions].valueString = "Bei Raumtemperatur trocken lagern."
 
-// Upstream EPAMedication slices code.coding into pzn / atc-de / ask —
-// reference each by its slice name. Contrast with the research example,
-// which uses [+] array-index because EPAResearchMedication leaves these
-// codings to flow through the inherited #open slicing.
 * code.coding[pzn].code = #9717395
 * code.coding[pzn].display = "Maaloxan® 25 mVal Sodbrennen Kautabletten Lemon"
 
@@ -43,13 +45,17 @@ Description: "Full Maaloxan EPAMedication — pre-redaction reference."
 * status = #active
 
 * manufacturer.display = "Sanofi-Aventis Deutschland GmbH"
+* manufacturer.identifier.system = "https://hersteller.example/sid/anbieternummer"
+* manufacturer.identifier.value = "10178"
 
 * form.coding[+].system = "https://fhir.kbv.de/CodeSystem/KBV_CS_SFHIR_KBV_DARREICHUNGSFORM"
 * form.coding[=].code = #KTA
 * form.coding[=].display = "Kautabletten"
-// EDQM coding — research profile redacts this slice too (in addition to KBV).
 * form.coding[+].system = "http://standardterms.edqm.eu"
 * form.coding[=].code = #10219000
+* form.coding[=].display = "Chewable tablet"
+* form.coding[+].system = "http://snomed.info/sct"
+* form.coding[=].code = #66076007
 * form.coding[=].display = "Chewable tablet"
 * form.text = "Kautabletten, vor dem Schlucken gut zerkauen"
 
@@ -62,15 +68,15 @@ Description: "Full Maaloxan EPAMedication — pre-redaction reference."
 * amount.denominator.system = "http://unitsofmeasure.org"
 * amount.denominator.code = #{Package}
 
-// Ingredient 1: Magnesiumhydroxid
 * ingredient[+].itemCodeableConcept.coding[+].system = "http://fhir.de/CodeSystem/ask"
-* ingredient[=].itemCodeableConcept.coding[=].code = #2250
+* ingredient[=].itemCodeableConcept.coding[=].code = #02250
 * ingredient[=].itemCodeableConcept.coding[=].display = "Magnesiumhydroxid"
 * ingredient[=].itemCodeableConcept.coding[+].system = "http://fhir.de/CodeSystem/bfarm/atc"
 * ingredient[=].itemCodeableConcept.coding[=].version = "2024"
 * ingredient[=].itemCodeableConcept.coding[=].code = #A02AA04
 * ingredient[=].itemCodeableConcept.coding[=].display = "Magnesiumhydroxid"
 * ingredient[=].itemCodeableConcept.text = "Magnesiumhydroxid 400 mg"
+* ingredient[=].isActive = true
 * ingredient[=].strength.numerator.value = 400
 * ingredient[=].strength.numerator.unit = "milligramm"
 * ingredient[=].strength.numerator.system = "http://unitsofmeasure.org"
@@ -80,7 +86,6 @@ Description: "Full Maaloxan EPAMedication — pre-redaction reference."
 * ingredient[=].strength.denominator.system = "http://unitsofmeasure.org"
 * ingredient[=].strength.denominator.code = #{Tabletten}
 
-// Ingredient 2: Algeldrat
 * ingredient[+].itemCodeableConcept.coding[+].system = "http://fhir.de/CodeSystem/ask"
 * ingredient[=].itemCodeableConcept.coding[=].code = #01253
 * ingredient[=].itemCodeableConcept.coding[=].display = "Algeldrat"

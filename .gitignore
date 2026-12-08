@@ -8,3 +8,5 @@
 **/node_modules
 .idea
 /*.zip
+__pycache__
+tools/ausleitung/ausleitung.html

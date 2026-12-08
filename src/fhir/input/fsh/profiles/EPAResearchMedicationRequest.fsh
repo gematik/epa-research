@@ -2,23 +2,49 @@ Profile: EPAResearchMedicationRequest
 Id: epa-research-medication-request
 Parent: MedicationRequest
 Title: "MedicationRequest-Profil für ePA-Forschungsdaten"
-Description: "Pseudonymisiertes Gegenstück zu EPAMedicationRequest für den ePA-Forschungsdatensatz. Patientenbezogene Referenzen werden pseudonymisiert; identifizierende und freitextliche Elemente werden entfernt; nur explizit deklarierte Extensions werden aus der Quellinstanz übernommen."
+Description: "Pseudonymisiertes Gegenstück zu EPAMedicationRequest für den ePA-Forschungsdatensatz. Übernommen werden nur die von der AG Pseudonymisierung zur Ausleitung freigegebenen Elemente, dazu subject pseudonymisiert und status als Platzhalter; alle übrigen Elemente und nicht deklarierte Extensions werden entfernt."
 
 * insert Meta
 * insert MetaSourceProfile
 
-// The narrative repeats the content of the resource in free text, including what is redacted below.
 * text 0..0
   * insert PrivacyLabelRedact
 
-// No research profile describes resources contained here, so none may be passed on.
 * contained 0..0
   * insert PrivacyLabelRedact
 
-// status ist 1..1 mit required binding — REDACT ist nicht möglich; der Platzhalter
-// muss ein gültiger Code aus medicationrequest-status sein.
 * status = #unknown
   * insert PrivacyLabelAnonymizeCode(unknown)
+
+* identifier 0..0
+  * insert PrivacyLabelRedact
+
+* implicitRules 0..0
+  * insert PrivacyLabelRedact
+
+* language 0..0
+  * insert PrivacyLabelRedact
+
+* statusReason 0..0
+  * insert PrivacyLabelRedact
+
+* category 0..0
+  * insert PrivacyLabelRedact
+
+* priority 0..0
+  * insert PrivacyLabelRedact
+
+* doNotPerform 0..0
+  * insert PrivacyLabelRedact
+
+* reported[x] 0..0
+  * insert PrivacyLabelRedact
+
+* medicationCodeableConcept 0..0
+  * insert PrivacyLabelRedact
+
+* medicationReference.identifier 0..0
+  * insert PrivacyLabelRedact
 
 * subject
   * insert PrivacyLabelPseudonymize
@@ -26,10 +52,46 @@ Description: "Pseudonymisiertes Gegenstück zu EPAMedicationRequest für den ePA
 * subject.display 0..0
   * insert PrivacyLabelRedact
 
+* encounter 0..0
+  * insert PrivacyLabelRedact
+
+* supportingInformation 0..0
+  * insert PrivacyLabelRedact
+
 * requester 0..0
   * insert PrivacyLabelRedact
 
+* performer 0..0
+  * insert PrivacyLabelRedact
+
+* performerType 0..0
+  * insert PrivacyLabelRedact
+
 * recorder 0..0
+  * insert PrivacyLabelRedact
+
+* reasonCode 0..0
+  * insert PrivacyLabelRedact
+
+* reasonReference 0..0
+  * insert PrivacyLabelRedact
+
+* instantiatesCanonical 0..0
+  * insert PrivacyLabelRedact
+
+* instantiatesUri 0..0
+  * insert PrivacyLabelRedact
+
+* basedOn 0..0
+  * insert PrivacyLabelRedact
+
+* groupIdentifier 0..0
+  * insert PrivacyLabelRedact
+
+* courseOfTherapyType 0..0
+  * insert PrivacyLabelRedact
+
+* insurance 0..0
   * insert PrivacyLabelRedact
 
 * note 0..0
@@ -44,6 +106,37 @@ Description: "Pseudonymisiertes Gegenstück zu EPAMedicationRequest für den ePA
 * dispenseRequest.performer 0..0
   * insert PrivacyLabelRedact
 
-// Explicitly defined extension slices are copied; others are filtered out.
+* dispenseRequest.initialFill 0..0
+  * insert PrivacyLabelRedact
+
+* dispenseRequest.dispenseInterval 0..0
+  * insert PrivacyLabelRedact
+
+* dispenseRequest.validityPeriod 0..0
+  * insert PrivacyLabelRedact
+
+* dispenseRequest.numberOfRepeatsAllowed 0..0
+  * insert PrivacyLabelRedact
+
+* substitution.allowedCodeableConcept 0..0
+  * insert PrivacyLabelRedact
+
+* substitution.reason 0..0
+  * insert PrivacyLabelRedact
+
+* priorPrescription 0..0
+  * insert PrivacyLabelRedact
+
+* detectedIssue 0..0
+  * insert PrivacyLabelRedact
+
+* eventHistory 0..0
+  * insert PrivacyLabelRedact
+
 * extension contains
   MultiplePrescriptionExtension named multiplePrescription 0..1 MS
+* extension[multiplePrescription].extension[indicator] MS
+* extension[multiplePrescription].extension[counter] MS
+* extension[multiplePrescription].extension[period] MS
+* extension[multiplePrescription].extension[id] 0..0
+  * insert PrivacyLabelRedact

@@ -10,8 +10,8 @@
     ],
     "security": [
       {
-        "code": "PSEUDED",
         "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
+        "code": "PSEUDED",
         "display": "pseudonymized"
       }
     ],
@@ -20,21 +20,6 @@
     ]
   },
   "extension": [
-    {
-      "url": "https://gematik.de/fhir/epa-medication/StructureDefinition/medication-id-vaccine-extension",
-      "valueBoolean": false
-    },
-    {
-      "url": "https://gematik.de/fhir/epa-medication/StructureDefinition/drug-category-extension",
-      "valueCoding": {
-        "system": "https://gematik.de/fhir/epa-medication/CodeSystem/epa-drug-category-cs",
-        "code": "00"
-      }
-    },
-    {
-      "url": "http://fhir.de/StructureDefinition/normgroesse",
-      "valueCode": "N1"
-    },
     {
       "url": "https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-type-extension",
       "valueCoding": {
@@ -58,9 +43,6 @@
       }
     ]
   },
-  "manufacturer": {
-    "display": "Sanofi-Aventis Deutschland GmbH"
-  },
   "form": {
     "coding": [
       {
@@ -75,27 +57,13 @@
       }
     ]
   },
-  "amount": {
-    "numerator": {
-      "value": 30,
-      "unit": "Tabletten",
-      "system": "http://unitsofmeasure.org",
-      "code": "{Tabletten}"
-    },
-    "denominator": {
-      "value": 1,
-      "unit": "Package",
-      "system": "http://unitsofmeasure.org",
-      "code": "{Package}"
-    }
-  },
   "ingredient": [
     {
       "itemCodeableConcept": {
         "coding": [
           {
             "system": "http://fhir.de/CodeSystem/ask",
-            "code": "2250",
+            "code": "02250",
             "display": "Magnesiumhydroxid"
           }
         ]
@@ -141,8 +109,24 @@
       }
     }
   ],
+  "manufacturer": {
+    "display": "Sanofi-Aventis Deutschland GmbH"
+  },
+  "amount": {
+    "numerator": {
+      "value": 30,
+      "unit": "Tabletten",
+      "system": "http://unitsofmeasure.org",
+      "code": "{Tabletten}"
+    },
+    "denominator": {
+      "value": 1,
+      "unit": "Package",
+      "system": "http://unitsofmeasure.org",
+      "code": "{Package}"
+    }
+  },
   "batch": {
-    "lotNumber": "LOT-2024-A0042",
-    "expirationDate": "2026-12-31"
+    "lotNumber": "LOT-2024-A0042"
   }
 }

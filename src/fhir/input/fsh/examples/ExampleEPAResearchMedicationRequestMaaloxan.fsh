@@ -1,20 +1,16 @@
-// Redacted version of full EPA MedicationRequest
 Instance: ExampleEPAResearchMedicationRequestMaaloxan
 InstanceOf: EPAResearchMedicationRequest
 Usage: #example
 Description: "Maaloxan MedicationRequest after EPAResearchMedicationRequest redaction rules."
 
 * meta.tag[TagSourceProfile].code = #"https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request"
-* meta.security = http://terminology.hl7.org/CodeSystem/v3-ObservationValue#PSEUDED "pseudonymized"
+* meta.security[pseudonymized] = http://terminology.hl7.org/CodeSystem/v3-ObservationValue#PSEUDED "pseudonymized"
 
-// Explicitly defined extension slices are copied; others are filtered out.
-* extension[multiplePrescription].extension[indicator].valueBoolean = false
-
-// identifier carries no privacy label and is therefore preserved unchanged.
-* identifier[0].system = "https://gematik.de/fhir/epa-medication/sid/rx-prescription-process-identifier"
-* identifier[0].value = "160.100.000.000.011.09_20250906"
-* identifier[1].system = "https://gematik.de/fhir/epa-medication/sid/rx-originator-process-identifier"
-* identifier[1].value = "59b9fa64-4ca1-4bd2-8388-652d0fec32b2_160.100.000.000.011.09"
+* extension[multiplePrescription].extension[indicator].valueBoolean = true
+* extension[multiplePrescription].extension[counter].valueRatio.numerator.value = 1
+* extension[multiplePrescription].extension[counter].valueRatio.denominator.value = 4
+* extension[multiplePrescription].extension[period].valuePeriod.start = "2025-09-06"
+* extension[multiplePrescription].extension[period].valuePeriod.end = "2025-12-06"
 
 * status = #unknown
 * intent = #filler-order
