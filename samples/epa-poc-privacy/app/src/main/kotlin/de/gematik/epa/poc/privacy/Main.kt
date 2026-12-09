@@ -79,7 +79,8 @@ private fun runTestCase(testCase: TestCaseConfig, validator: Validator): TestCas
 
         val filtered = filter(source, validator, pseudonymize, filterLog) ?: continue
         filteredBundle.addEntry().resource = filtered
-        filteredValidation += validator.validateWithoutTerminology(filtered)
+        // The research profiles forbid meta, so the filtered resource cannot name its profile itself.
+        filteredValidation += validator.validateWithoutTerminology(filtered, researchProfileUrlFor(filtered))
     }
 
     return TestCaseResult(

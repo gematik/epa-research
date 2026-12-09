@@ -43,11 +43,7 @@ class ResearchProfileRulesTest {
     fun `EPAResearchMedication rules`() {
         assertEquals(
             listOf(
-                "Medication.meta.versionId" to Redact,
-                "Medication.meta.lastUpdated" to Redact,
-                "Medication.meta.source" to Redact,
-                "Medication.meta.security" to Redact,
-                "Medication.meta.tag" to Redact,
+                "Medication.meta" to Redact,
                 "Medication.implicitRules" to Redact,
                 "Medication.language" to Redact,
                 "Medication.text" to Redact,
@@ -72,11 +68,7 @@ class ResearchProfileRulesTest {
     fun `EPAResearchMedicationRequest rules`() {
         assertEquals(
             listOf(
-                "MedicationRequest.meta.versionId" to Redact,
-                "MedicationRequest.meta.lastUpdated" to Redact,
-                "MedicationRequest.meta.source" to Redact,
-                "MedicationRequest.meta.security" to Redact,
-                "MedicationRequest.meta.tag" to Redact,
+                "MedicationRequest.meta" to Redact,
                 "MedicationRequest.implicitRules" to Redact,
                 "MedicationRequest.language" to Redact,
                 "MedicationRequest.text" to Redact,
@@ -130,11 +122,7 @@ class ResearchProfileRulesTest {
     fun `EPAResearchMedicationDispense rules`() {
         assertEquals(
             listOf(
-                "MedicationDispense.meta.versionId" to Redact,
-                "MedicationDispense.meta.lastUpdated" to Redact,
-                "MedicationDispense.meta.source" to Redact,
-                "MedicationDispense.meta.security" to Redact,
-                "MedicationDispense.meta.tag" to Redact,
+                "MedicationDispense.meta" to Redact,
                 "MedicationDispense.implicitRules" to Redact,
                 "MedicationDispense.language" to Redact,
                 "MedicationDispense.text" to Redact,

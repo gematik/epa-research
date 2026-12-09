@@ -1,16 +1,17 @@
 <img align="right" width="250" height="47" src="images/Gematik_Logo_Flag_With_Background.png"/> <br/>    
  
 # Release Notes ePA Research
-## Release 1.4.0
-- package de.gematik.epa.research 1.4.0
+## Release 1.4.1
+- package de.gematik.epa.research 1.4.1
 - guide (Leitfaden) 1.1.3
 ### changes
 - research profiles pass on only the elements released by the AG Pseudonymisierung; all other elements are redacted
+- `meta` is redacted as a whole; the pseudonymised resource no longer carries `meta.profile`, the source profile tag or the `PSEUDED` security label
 - released references keep the link only, without `identifier`
 - EPAResearchMedication: codings are limited to PZN, ASK, EDQM and KBV dose form; of the extensions only `type` is retained
 - EPAResearchMedicationRequest: `dispenseRequest` retains `quantity`, `substitution` retains `allowedBoolean`
 - EPAResearchMedicationDispense: `performer` is redacted; `substitution` retains `wasSubstituted`
-- guide (Leitfaden): entries of closed slicings that fit no slice and undeclared sub-extensions are removed
+- guide (Leitfaden): `meta` is emptied and, until further notice, no security labels are set; the research profile is chosen by resource type only; entries of closed slicings that fit no slice and undeclared sub-extensions are removed
 
 ## Release 1.3.1
 - package de.gematik.epa.research 1.3.1

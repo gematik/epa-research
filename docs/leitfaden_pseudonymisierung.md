@@ -2,7 +2,7 @@
 
 Version: 1.1.3 (ePA Pre-Release 3.1.0)
 
-Veröffentlichung vom 13.11.2026
+Veröffentlichung vom 09.12.2026
 
 Herausgeber: [gematik GmbH](https://www.gematik.de/)
 
@@ -33,10 +33,7 @@ Dieser Leitfaden beschreibt NICHT, welche FHIR-Ressourcen an das FDZ ausgeleitet
 
 Ein P-Profil enthält Informationen zur Pseudonymisierung der jeweiligen FHIR-Ressource. Die zu verwendenden P-Profile sind unter https://simplifier.net/epa-research zu finden. Falls dort zu einem Ressourcen-Typ ein P-Profil spezifiziert wurde, ist jede Instanz dieses Ressourcen-Typs vor der Ausleitung zu pseudonymisieren.
 
-Das für die Pseudonymisierung zu verwendende P-Profil ist folgenderweise zu ermitteln:
-
-* Falls ein P-Profil für ein spezifisches zu pseudonymisierendes Quell-Profil vorhanden ist, muss dieses verwendet werden. In diesem Fall ist im P-Profil ein Meta-Datum mit `system` `https://gematik.de/fhir/epa-research/sid/source-profile` angegeben. Als Wert ist die URI des Quell-Profils angegeben.
-* Ansonsten ist jenes P-Profil zu verwenden, das für den zu pseudonymisierenden FHIR-Ressourcen-Typ vorgesehen ist. In diesem Fall ist im P-Profil der Ressourcen-Typ im `type`-Element seiner `StructureDefinition` angegeben.
+Das für die Pseudonymisierung zu verwendende P-Profil wird anhand des Ressourcen-Typs ermittelt: Es ist jenes P-Profil, das den zu pseudonymisierenden FHIR-Ressourcen-Typ im `type`-Element seiner `StructureDefinition` angibt.
 
 ## Struktur
 
@@ -46,33 +43,15 @@ Ein P-Profil bildet das Profil der zu pseudonymisierenden FHIR-Ressource mit fol
 - explizite Slice-Deklarationen jener Extensions, die in der pseudonymisierten Instanz erhalten bleiben sollen. Extensions ohne entsprechende Slice-Deklaration werden bei der Pseudonymisierung verworfen (siehe Abschnitt "[Anwendung](#anwendung-eines-pseudonymisierungs-profils)").
 - geschlossene Slicings (`slicing.rules = closed`) für Elemente, von denen nur bestimmte Einträge erhalten bleiben sollen, z. B. Kodierungen aus bestimmten CodeSystems.
 
-Zusätzlich wird in der pseudonymisierten Instanz (zur Laufzeit, nicht durch das P-Profil selbst) ein Security Label als Metadatum gesetzt — siehe Abschnitt "[Security Label](#security-label)".
+Die P-Profile schließen `meta` aus; die pseudonymisierte Instanz enthält keine Metadaten — siehe Abschnitt "[Security Label](#security-label)".
 
-Das Security Label und die Privacy Labels bilden Code-Werte aus den entsprechenden HL7-v3-CodeSystems (`ObservationValue` bzw. `ActCode`/`ObligationPolicy`) ab.
+Die Privacy Labels bilden Code-Werte aus dem HL7-v3-CodeSystem `ActCode` (ValueSet `ObligationPolicy`) ab.
 
 ## Security Label
 
-Nach erfolgreicher Pseudonymisierung wird in der Ressourcen-Instanz das Security Label auf `meta.security` gesetzt:
+Vorgabe ist, `meta` der pseudonymisierten Ressourcen-Instanz zu leeren: Die P-Profile setzen `meta` auf `0..0` und markieren es mit `REDACT`. Damit entfallen auch `meta.profile`, Tags und Security Labels der Quell-Instanz.
 
-```json
-"security": [{
-  "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
-  "code": "PSEUDED",
-  "display": "pseudonymized"
-}]
-```
-
-Bedeutung des Codes `PSEUDED` (laut [HL7 v3 ObservationValue CodeSystem v7.1.0](https://terminology.hl7.org/7.1.0/en/CodeSystem-v3-ObservationValue.html#v3-ObservationValue-PSEUDED), Gruppe `_SECALTINTOBV` "alteration integrity"):
-
-> _Security metadata observation value conveying the alteration integrity of an IT resource (data, information object, service, or system capability), by indicating the mechanism by which software systems can strip portions of the resource that could allow the identification of the source of the information or the information subject. Custodian may retain a key to relink data necessary to reidentify the information subject._
-
-`PSEUDED` ist damit semantisch korrekt für den ePA→FDZ-Fluss: identifizierende Bestandteile werden ersetzt; der Datentreuhänder (RKI) kann über die Arbeitsnummer eine Re-Identifikation durchführen. Abgrenzung zu verwandten Codes derselben Gruppe:
-
-- `ANONYED` — anonymisiert, kein Re-Identifikationsschlüssel.
-- `REDACTED` — vollständige Entfernung unzulässiger Inhalte.
-- `MASKED` — Daten durch Verschlüsselung unlesbar gemacht.
-
-`PSEUDED` ist somit redundant zum P-Profil-Bezug in `meta.profile` + `meta.tag[TagSourceProfile]`, dient aber als FHIR-Standard-Signal für Konsumenten, die das P-Profil-Konzept nicht kennen.
+Bis auf Weiteres werden bei der Pseudonymisierung keine Security Labels gesetzt, auch nicht `PSEUDED`.
 
 ## "Privacy Label" Extension
 
@@ -140,49 +119,24 @@ Falls ein P-Profil spezifiziert ist, wird es verwendet um die Ressourcen-Instanz
 
 - Bei `ANONY`: Den Element-Wert durch den in der `dummyValue` Sub-Extension der Privacy Label Extension angegebenen Platzhalterwert ersetzen.
 
-Um die Referenz zum ursprünglichen Profil(en) anzugeben, werden es/sie als Meta-Tag mit `system` `https://gematik.de/fhir/epa-research/sid/source-profile` der pseudonomysierten FHIR-Ressourcen-Instanz angegeben, z. B.:
-
-Meta-Header der nicht-pseudonymisierten FHIR-Ressource-Instanz
-```json
-"meta": {
-  "profile": ["https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-statement"]
-}
-```
-
-Meta-Header der pseudonymisierten FHIR-Ressource-Instanz
-```json
-"meta": {
-  "profile": ["https://gematik.de/fhir/epa-research/StructureDefinition/epa-research-medication-statement"],
-  "tag": [{
-    "system": "https://gematik.de/fhir/epa-research/sid/source-profile",
-    "code": "https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-statement"
-  }],
-  "security": [{
-    "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
-    "code": "PSEUDED",
-    "display": "pseudonymized"
-  }]
-}
-```
+`meta` wird geleert; die pseudonymisierte Ressourcen-Instanz erhält weder `meta.profile` noch einen Verweis auf das Quell-Profil noch ein Security Label (siehe [Security Label](#security-label)).
 
 Extensions, die nicht als Teil des P-Profils spezifiziert sind, müssen aus der Instanz entfernt werden. Das gilt für Extensions an allen Elementen der Instanz, nicht nur auf Ebene der Ressource, und für Teil-Extensions komplexer Extensions: diese bleiben nur erhalten, wenn das P-Profil sie als Slice der Extension deklariert.
 
-Elemente mit geschlossenem Slicing (`slicing.rules = closed`) dürfen nur Einträge enthalten, die einem nicht ausgeschlossenen Slice des P-Profils entsprechen; alle übrigen Einträge sind zu entfernen. So bleiben z. B. bei `Medication.code.coding` nur Kodierungen aus den im P-Profil genannten CodeSystems und bei `meta.tag` und `meta.security` nur die vom P-Profil vorgesehenen Einträge erhalten.
+Elemente mit geschlossenem Slicing (`slicing.rules = closed`) dürfen nur Einträge enthalten, die einem nicht ausgeschlossenen Slice des P-Profils entsprechen; alle übrigen Einträge sind zu entfernen. So bleiben z. B. bei `Medication.code.coding` nur Kodierungen aus den im P-Profil genannten CodeSystems erhalten.
 
-Enthaltene Ressourcen (`contained`) werden wie eigenständige Instanzen behandelt: Das P-Profil einer enthaltenen Ressource wird wie oben beschrieben anhand ihres Quell-Profils bzw. ihres Ressourcen-Typs ermittelt; das P-Profil der umgebenden Ressource gibt es nicht vor. Sie erhält ebenfalls `meta.profile` und den Meta-Tag mit dem ursprünglichen Profil, jedoch kein Security Label, da FHIR Security Labels an enthaltenen Ressourcen nicht zulässt. Enthaltene Ressourcen, für deren Ressourcen-Typ kein P-Profil existiert oder die das P-Profil der umgebenden Ressource ausschließt (`contained` mit `max = 0`), dürfen nicht ausgeleitet werden.
-
-Nach erfolgreicher Pseudonymisierung wird in der Ressourcen-Instanz das Security Label `PSEUDED` aus dem CodeSystem `http://terminology.hl7.org/CodeSystem/v3-ObservationValue` auf `meta.security` gesetzt (siehe [Security Label](#security-label) für Bedeutung).
+Enthaltene Ressourcen (`contained`) werden wie eigenständige Instanzen behandelt: Das P-Profil einer enthaltenen Ressource wird wie oben beschrieben anhand ihres Ressourcen-Typs ermittelt; das P-Profil der umgebenden Ressource gibt es nicht vor. Auch ihr `meta` wird geleert. Enthaltene Ressourcen, für deren Ressourcen-Typ kein P-Profil existiert oder die das P-Profil der umgebenden Ressource ausschließt (`contained` mit `max = 0`), dürfen nicht ausgeleitet werden.
 
 
 # Validierung der Pseudonymisierung
 
-Nach der Pseudonymisierung muss die pseudonymisierte FHIR-Ressource-Instanz nach dem P-Profil validiert werden. Nur valide FHIR-Ressourcen dürfen ausgeleitet werden.
+Nach der Pseudonymisierung muss die pseudonymisierte FHIR-Ressource-Instanz nach dem P-Profil validiert werden. Da die Instanz kein `meta.profile` enthält, ist das P-Profil dem Validator ausdrücklich vorzugeben. Nur valide FHIR-Ressourcen dürfen ausgeleitet werden.
 
 # Überblick zum Ablauf der Pseudonymisierung 
 
 1. Pseudonymisierung-Komponente ermittelt alle konfigurierten P-Profile aus dem FHIR-Package.
 1. ePA-Aktensystem übergibt eine zu pseudonymisierende FHIR-Ressource-Instanz an die Pseudonymisierung-Komponente. Dies kann auch in Bulk erfolgen.
-1. Pseudonymisierung-Komponente ermittelt das passende P-Profil, entweder anhand des Ressourcen-Typs oder über das Profil-Metadatum (s. o.).
+1. Pseudonymisierung-Komponente ermittelt das passende P-Profil anhand des Ressourcen-Typs.
 1. Pseudonymisierung-Komponente wendet alle im P-Profil enthaltenen Regeln an und erzeugt eine neue, pseudonymisierte FHIR-Ressource-Instanz.
 1. Pseudonymisierung-Komponente validiert die erstellte FHIR-Ressourcen-Instanz.
 1. Pseudonymisierung-Komponente übergibt die pseudonymisierte FHIR-Ressource-Instanz inkl. einer Liste aller entstandenen Arbeitsnummer an das ePA-Aktensystem zur Ausleitung an Forschungsdatenzentrum bzw. der Vertrauensstelle.

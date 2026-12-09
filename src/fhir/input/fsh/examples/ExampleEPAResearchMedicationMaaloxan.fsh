@@ -3,9 +3,6 @@ InstanceOf: EPAResearchMedication
 Usage: #example
 Description: "Maaloxan after EPAResearchMedication redaction rules."
 
-* meta.tag[TagSourceProfile].code = #"https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication"
-* meta.security[pseudonymized] = http://terminology.hl7.org/CodeSystem/v3-ObservationValue#PSEUDED "pseudonymized"
-
 * extension[type].valueCoding.system = "http://snomed.info/sct"
 * extension[type].valueCoding.code = #781405001
 * extension[type].valueCoding.display = "Medicinal product package"

@@ -106,13 +106,16 @@ class PrivacyFilterTest {
         }
 
         @Test
-        fun `removes elements inside meta`() {
+        fun `removes meta as a whole`() {
             val medication = Medication()
             medication.meta.source = "https://praxis.example/fhir"
+            medication.meta.addProfile("https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication")
+            medication.meta.addTag("https://example.org/tags", "intern", null)
+            medication.meta.addSecurity("http://terminology.hl7.org/CodeSystem/v3-Confidentiality", "N", null)
 
             val filtered = filterWithResearchProfile(medication).resource as Medication
 
-            assertFalse(filtered.meta.hasSource())
+            assertFalse(FhirContextR4.newJsonParser().encodeResourceToString(filtered).contains("meta"))
         }
 
         @Test
@@ -561,7 +564,6 @@ class PrivacyFilterTest {
     @Nested
     inner class Contained {
         private val sourceProfile = "https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-pzn-ingredient"
-        private val researchProfile = "https://gematik.de/fhir/epa-research/StructureDefinition/epa-research-medication"
 
         private fun medicationWithContainedIngredient(): Medication {
             val ingredient = Medication().setCode(CodeableConcept().setText("Magnesiumhydroxid"))
@@ -595,13 +597,10 @@ class PrivacyFilterTest {
         }
 
         @Test
-        fun `records the source profile of a contained medication but gives it no security label`() {
+        fun `removes meta of a contained medication`() {
             val filtered = filterWithResearchProfile(medicationWithContainedIngredient()).resource as Medication
 
-            val meta = filtered.contained.single().meta
-            assertEquals(listOf(researchProfile), meta.profile.map { it.value })
-            assertEquals(listOf(sourceProfile), meta.tag.map { it.code })
-            assertFalse(meta.hasSecurity())
+            assertTrue(filtered.contained.single().meta.isEmpty)
         }
 
         @Test
@@ -652,55 +651,6 @@ class PrivacyFilterTest {
 
             val medication = (filtered.resource as MedicationRequest).contained.single() as Medication
             assertFalse(medication.code.hasText())
-            assertEquals(listOf(researchProfile), medication.meta.profile.map { it.value })
-        }
-    }
-
-    @Nested
-    inner class Meta {
-        private val sourceProfile = "https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication"
-        private val researchProfile = "https://gematik.de/fhir/epa-research/StructureDefinition/epa-research-medication"
-
-        @Test
-        fun `swaps the source profile for the research profile and records it as a tag`() {
-            val medication = Medication()
-            medication.meta.addProfile(sourceProfile)
-
-            val meta = filterWithResearchProfile(medication).resource!!.meta
-
-            assertEquals(listOf(researchProfile), meta.profile.map { it.value })
-            assertEquals(listOf(SYSTEM_SOURCE_PROFILE to sourceProfile), meta.tag.map { it.system to it.code })
-        }
-
-        @Test
-        fun `marks the resource as pseudonymized`() {
-            val meta = filterWithResearchProfile(Medication()).resource!!.meta
-
-            assertEquals(listOf(SYSTEM_PSEUDED to CODE_PSEUDED), meta.security.map { it.system to it.code })
-        }
-
-        @Test
-        fun `filtering an already filtered resource does not pile up tags and labels`() {
-            val medication = Medication()
-            medication.meta.addProfile(sourceProfile)
-            val once = filterWithResearchProfile(medication).resource!!
-
-            val twice = filterWithResearchProfile(once).resource!!
-
-            assertEquals(1, twice.meta.security.size)
-            assertEquals(listOf(researchProfile), twice.meta.tag.map { it.code })
-        }
-
-        @Test
-        fun `drops tags and security labels of the source`() {
-            val medication = Medication()
-            medication.meta.addTag("https://example.org/tags", "intern", null)
-            medication.meta.addSecurity("http://terminology.hl7.org/CodeSystem/v3-Confidentiality", "N", null)
-
-            val meta = filterWithResearchProfile(medication).resource!!.meta
-
-            assertEquals(emptyList<String>(), meta.tag.map { it.code })
-            assertEquals(listOf(CODE_PSEUDED), meta.security.map { it.code })
         }
     }
 

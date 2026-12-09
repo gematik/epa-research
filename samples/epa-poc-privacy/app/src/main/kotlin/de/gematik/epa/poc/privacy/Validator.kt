@@ -25,6 +25,7 @@ import ca.uhn.fhir.context.FhirContext
 import ca.uhn.fhir.context.support.DefaultProfileValidationSupport
 import ca.uhn.fhir.context.support.IValidationSupport
 import ca.uhn.fhir.validation.FhirValidator
+import ca.uhn.fhir.validation.ValidationOptions
 import ca.uhn.fhir.validation.ValidationResult
 import org.hl7.fhir.common.hapi.validation.support.CachingValidationSupport
 import org.hl7.fhir.common.hapi.validation.support.CommonCodeSystemsTerminologyService
@@ -60,8 +61,10 @@ class Validator(ctx: FhirContext, sushiDir: Path) {
         logger.info("Initialized Validator in {}ms", timeTaken)
     }
 
-    fun validateWithoutTerminology(resource: IBaseResource): ValidationResult {
-        val result = fhirValidator.validateWithResult(resource)
+    /** Validates against [profileUrl] when given, otherwise against the profiles the resource names in meta. */
+    fun validateWithoutTerminology(resource: IBaseResource, profileUrl: String? = null): ValidationResult {
+        val options = ValidationOptions().apply { profileUrl?.let(::addProfile) }
+        val result = fhirValidator.validateWithResult(resource, options)
         return ValidationResult(result.context, result.messages.filterNot { it.isNoise })
     }
 

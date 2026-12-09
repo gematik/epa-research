@@ -3,6 +3,7 @@ InstanceOf: EPAMedicationRequest
 Usage: #example
 Description: "Full Maaloxan MedicationRequest — pre-redaction reference."
 
+* meta.profile = "https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request"
 * meta.source = "https://praxis-mustermann.example/fhir"
 * meta.versionId = "3"
 * meta.lastUpdated = "2025-09-06T10:15:00+02:00"

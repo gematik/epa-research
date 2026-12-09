@@ -24,7 +24,6 @@ package de.gematik.epa.poc.privacy
 import org.hl7.fhir.r4.model.BackboneElement
 import org.hl7.fhir.r4.model.BackboneType
 import org.hl7.fhir.r4.model.Base
-import org.hl7.fhir.r4.model.CanonicalType
 import org.hl7.fhir.r4.model.Coding
 import org.hl7.fhir.r4.model.DomainResource
 import org.hl7.fhir.r4.model.Element
@@ -39,9 +38,6 @@ import org.slf4j.LoggerFactory
 
 const val PRIVACY_LABEL_EXTENSION_URL = "https://gematik.de/fhir/epa-research/StructureDefinition/privacy-label-extension"
 const val SYSTEM_JOB_NUMBER = "https://gematik.de/fhir/epa-research/sid/job-number-identifier"
-const val SYSTEM_SOURCE_PROFILE = "https://gematik.de/fhir/epa-research/sid/source-profile"
-const val SYSTEM_PSEUDED = "http://terminology.hl7.org/CodeSystem/v3-ObservationValue"
-const val CODE_PSEUDED = "PSEUDED"
 
 enum class PrivacyFilterMethod(val obligationPolicy: String) {
     Redact("REDACT"),
@@ -110,16 +106,17 @@ class PrivacyFilter(
             "Profile ${profile.url} is for ${profile.type}, not ${resource.fhirType()}"
         }
         val filtered = resource.copy()
-        val log = pseudonymizeInPlace(filtered, isContained = false)
+        val log = pseudonymizeInPlace(filtered)
         val failed = log.any { it.severity == PrivacyLogSeverity.ERROR }
         return PrivacyFilterResult(filtered.takeUnless { failed }, log)
     }
 
-    private fun pseudonymizeInPlace(resource: Resource, isContained: Boolean): List<PrivacyFilterLogEntry> {
+    private fun pseudonymizeInPlace(resource: Resource): List<PrivacyFilterLogEntry> {
         val log = rules.map { it.apply(resource) }.toMutableList()
         (resource as? DomainResource)?.contained?.forEach { log += pseudonymizeContained(it) }
         removeUndeclaredExtensions(resource, profile.type)
-        declareAsPseudonymized(resource, isContained)
+        // HAPI also keeps the version in the resource id and writes it back as meta.versionId when encoding.
+        resource.idElement = resource.idElement.toVersionless()
         return log
     }
 
@@ -134,7 +131,7 @@ class PrivacyFilter(
         val containedFilter = containedFilters.getOrPut(containedProfile.url) {
             if (containedProfile.url == profile.url) this else PrivacyFilter(containedProfile, pseudonymize, researchProfileFor)
         }
-        return containedFilter.pseudonymizeInPlace(contained, isContained = true)
+        return containedFilter.pseudonymizeInPlace(contained)
             .map { it.copy(path = "$containedPath > ${it.path}") }
     }
 
@@ -249,19 +246,6 @@ class PrivacyFilter(
             property.values
                 .filterNot { it is Resource }
                 .forEach { removeUndeclaredExtensions(it, "$key.${property.name}") }
-        }
-    }
-
-    private fun declareAsPseudonymized(resource: Resource, isContained: Boolean) {
-        val meta = resource.meta
-        val sourceProfiles = meta.profile.map { Coding(SYSTEM_SOURCE_PROFILE, it.value, null) }
-        meta.tag = meta.tag.filter { it.system != SYSTEM_SOURCE_PROFILE } + sourceProfiles
-        meta.profile = listOf(CanonicalType(profile.url))
-        // HAPI also keeps the version in the resource id and writes it back as meta.versionId when encoding.
-        if (!meta.hasVersionId()) resource.idElement = resource.idElement.toVersionless()
-        // FHIR forbids security labels on contained resources (dom-5); the container's label covers them.
-        if (!isContained && meta.security.none { it.system == SYSTEM_PSEUDED && it.code == CODE_PSEUDED }) {
-            meta.addSecurity(SYSTEM_PSEUDED, CODE_PSEUDED, "pseudonymized")
         }
     }
 

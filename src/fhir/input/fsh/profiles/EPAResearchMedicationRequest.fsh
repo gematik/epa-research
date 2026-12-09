@@ -4,8 +4,10 @@ Parent: MedicationRequest
 Title: "MedicationRequest-Profil für ePA-Forschungsdaten"
 Description: "Pseudonymisiertes Gegenstück zu EPAMedicationRequest für den ePA-Forschungsdatensatz. Übernommen werden nur die von der AG Pseudonymisierung zur Ausleitung freigegebenen Elemente, dazu subject pseudonymisiert und status als Platzhalter; alle übrigen Elemente und nicht deklarierte Extensions werden entfernt."
 
-* insert Meta
-* insert MetaSourceProfile
+* insert ProfileMetadata
+
+* meta 0..0
+  * insert PrivacyLabelRedact
 
 * text 0..0
   * insert PrivacyLabelRedact

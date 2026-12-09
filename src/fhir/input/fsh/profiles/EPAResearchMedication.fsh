@@ -4,8 +4,10 @@ Parent: Medication
 Title: "Medication-Profil für ePA-Forschungsdaten"
 Description: "Pseudonymisiertes Gegenstück zu EPAMedication für den ePA-Forschungsdatensatz. Übernommen werden nur die von der AG Pseudonymisierung zur Ausleitung freigegebenen Elemente, Kodierungen nur aus den freigegebenen CodeSystems; alle übrigen Elemente und nicht deklarierte Extensions werden entfernt."
 
-* insert Meta
-* insert MetaSourceProfile
+* insert ProfileMetadata
+
+* meta 0..0
+  * insert PrivacyLabelRedact
 
 * implicitRules 0..0
   * insert PrivacyLabelRedact

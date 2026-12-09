@@ -4,7 +4,7 @@ Context: ElementDefinition
 Title: "Privacy Label Extension"
 Description: "Element-Ebene-Annotation zur Deklaration der Pseudonymisierungs-Behandlung eines FHIR-Elements innerhalb eines P-Profils. Trägt einen obligationPolicy-Code (PSEUD / REDACT / ANONY aus HL7 v3) und einen optionalen dummyValue für die Anonymisierung primitiver Elemente. Erscheint ausschließlich in StructureDefinitions, niemals in Instanzdaten."
 
-* insert Meta
+* insert ProfileMetadata
 
 * extension contains
     obligationPolicy 1..1 MS and

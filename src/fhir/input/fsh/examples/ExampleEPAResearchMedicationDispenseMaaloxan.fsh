@@ -3,9 +3,6 @@ InstanceOf: EPAResearchMedicationDispense
 Usage: #example
 Description: "Maaloxan MedicationDispense after EPAResearchMedicationDispense redaction rules."
 
-* meta.tag[TagSourceProfile].code = #"https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-dispense"
-* meta.security[pseudonymized] = http://terminology.hl7.org/CodeSystem/v3-ObservationValue#PSEUDED "pseudonymized"
-
 * status = #unknown
 
 * medicationReference = Reference(ExampleEPAResearchMedicationMaaloxan)

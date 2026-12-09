@@ -38,13 +38,6 @@ EXTENSIONS = {"extension", "modifierExtension"}
 NICHT_AUFGEKLAPPT = {"Extension", "Resource", "Element", "BackboneElement"}
 MAX_TIEFE = 12
 
-# Was der Filter unabhängig vom Profil an meta setzt.
-FILTER_META = {
-    "meta.profile": "vom Filter ersetzt durch das Forschungsprofil",
-    "meta.tag": "Filter ergänzt das Herkunftsprofil",
-    "meta.security": "Filter ergänzt PSEUDED",
-}
-
 STATUS_TEXT = {
     "aus": "ausgeleitet",
     "technisch": "ausgeleitet (Element-id)",
@@ -225,9 +218,6 @@ def bewerte(knoten, geerbt=None, tiefe=0):
         knoten.status = "technisch"
     else:
         knoten.status = "aus"
-
-    if relativ in FILTER_META and knoten.status not in ("entfernt-geerbt",):
-        knoten.grund = "; ".join(filter(None, [knoten.grund, FILTER_META[relativ]]))
 
     weiter = None
     if knoten.status == "pseud":
