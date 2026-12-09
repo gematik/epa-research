@@ -84,6 +84,10 @@ Description: "Full Maaloxan MedicationRequest — pre-redaction reference."
 
 * dispenseRequest.quantity.value = 1
 * dispenseRequest.quantity.unit = "Packung"
+* dispenseRequest.expectedSupplyDuration.value = 28
+* dispenseRequest.expectedSupplyDuration.unit = "Tage"
+* dispenseRequest.expectedSupplyDuration.system = "http://unitsofmeasure.org"
+* dispenseRequest.expectedSupplyDuration.code = #d
 * dispenseRequest.performer.display = "gematik Apotheke"
 * dispenseRequest.initialFill.quantity.value = 1
 * dispenseRequest.initialFill.quantity.unit = "Packung"
