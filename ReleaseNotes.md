@@ -5,19 +5,22 @@
 - package de.gematik.epa.research 1.4.0
 - guide (Leitfaden) 1.1.3
 ### changes
-- all research profiles pass on only the elements the AG Pseudonymisierung released for export (see `docs/festlegungen_medikationsliste.md`); every other element is redacted
+- the research profiles pass on only the elements the AG Pseudonymisierung released for export (see `docs/festlegungen_medikationsliste.md`); elements it did not release or does not list are not passed on
+  - since a FHIR profile can only restrict what it names, every element that is not released is set to `0..0` and marked with `REDACT`, codings, `meta.tag` and `meta.security` are closed slicings, and undeclared extensions are removed at every level
+  - `subject` stays pseudonymised and `status` keeps its placeholder
+- all research profiles
   - `implicitRules`, `language`, `identifier`, `meta.versionId` and `meta.lastUpdated` are redacted
-  - the `identifier` of released references (`medication[x]`, `authorizingPrescription`, `manufacturer`, `ingredient.itemReference`) is redacted
-  - `meta.tag` and `meta.security` are closed slicings: tags and security labels of the source are removed
+  - released references (`medication[x]`, `authorizingPrescription`, `manufacturer`, `ingredient.itemReference`) keep the link only; their `identifier` is redacted
+  - `meta.tag` and `meta.security` keep only the tag with the source profile and the `PSEUDED` security label; tags and security labels of the source are removed
 - EPAResearchMedication
-  - `code.coding`, `form.coding` and `ingredient.itemCodeableConcept.coding` are closed slicings: only PZN and ASK (code, ingredient) and EDQM and KBV dose form (form) are retained; the `atc-de` slices are replaced by this
+  - `code.coding` and `ingredient.itemCodeableConcept.coding` keep PZN and ASK codings only, `form.coding` keeps EDQM and KBV dose form codings only; the `atc-de` slices are replaced by this
   - extensions `isVaccine`, `drugCategory` and `normSizeCode` are no longer retained; only `type` is
   - `ingredient.isActive` and `batch.expirationDate` are redacted
 - EPAResearchMedicationRequest
   - `statusReason`, `category`, `priority`, `doNotPerform`, `reported[x]`, `encounter`, `supportingInformation`, `performer`, `performerType`, `reasonCode`, `reasonReference`, `instantiatesCanonical`, `instantiatesUri`, `basedOn`, `groupIdentifier`, `courseOfTherapyType`, `insurance`, `priorPrescription`, `detectedIssue` and `eventHistory` are redacted
   - `medicationCodeableConcept` and `substitution.allowedCodeableConcept` are redacted
   - `dispenseRequest` retains `quantity` only; `substitution` retains `allowedBoolean` only
-  - `multiplePrescription` retains the sub-extensions `indicator`, `counter` and `period` only
+  - extension `multiplePrescription` retains the sub-extensions `indicator`, `counter` and `period` only
 - EPAResearchMedicationDispense
   - `medicationCodeableConcept`, `partOf`, `statusReason[x]`, `category`, `context`, `supportingInformation`, `type`, `quantity`, `daysSupply`, `whenPrepared`, `detectedIssue` and `eventHistory` are redacted
   - `performer` is redacted as a whole instead of being anonymised
