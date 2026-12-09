@@ -35,6 +35,8 @@ import org.hl7.fhir.r4.model.MedicationDispense
 import org.hl7.fhir.r4.model.MedicationRequest
 import org.hl7.fhir.r4.model.Narrative.NarrativeStatus
 import org.hl7.fhir.r4.model.Patient
+import org.hl7.fhir.r4.model.Quantity
+import org.hl7.fhir.r4.model.Ratio
 import org.hl7.fhir.r4.model.Reference
 import org.hl7.fhir.r4.model.StringType
 import org.hl7.fhir.r4.model.UriType
@@ -280,13 +282,37 @@ class PrivacyFilterTest {
         fun `rules for one choice type skip ingredients of the other type`() {
             val medication = Medication()
             medication.addIngredient().item = Reference("#wirkstoff").setDisplay("Magnesiumhydroxid")
-            medication.addIngredient().itemCodeableConcept.setText("Algeldrat")
+            medication.addIngredient().itemCodeableConcept.setText("Algeldrat").addCoding(Coding(PZN, "9717395", null))
 
             val result = filterWithResearchProfile(medication)
 
             val filtered = result.resource as Medication
             assertEquals("Magnesiumhydroxid", filtered.ingredient[0].itemReference.display)
             assertFalse(filtered.ingredient[1].itemCodeableConcept.hasText())
+        }
+
+        @Test
+        fun `removes an ingredient whose item is left empty and keeps the others`() {
+            val medication = Medication()
+            medication.addIngredient().setItem(CodeableConcept().setText("Wirkstoff X").addCoding(Coding(ATC, "A02AA04", null)))
+                .strength = Ratio().setNumerator(Quantity(5)).setDenominator(Quantity(1))
+            medication.addIngredient().item = CodeableConcept().addCoding(Coding(PZN, "9717395", null))
+
+            val result = filterWithResearchProfile(medication)
+
+            val filtered = result.resource as Medication
+            assertEquals(listOf(PZN), filtered.ingredient.map { it.itemCodeableConcept.codingFirstRep.system })
+            assertEquals(1, result.log.single { it.path == "Medication.ingredient" }.affectedValues)
+        }
+
+        @Test
+        fun `removes a backbone element whose required choice is left empty`() {
+            val request = MedicationRequest()
+            request.substitution.allowed = CodeableConcept().setText("nur Original")
+
+            val filtered = filterWithResearchProfile(request).resource as MedicationRequest
+
+            assertFalse(filtered.hasSubstitution())
         }
 
         @Test

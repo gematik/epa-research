@@ -74,11 +74,12 @@ typealias ResearchProfileLookup = (Resource) -> StructureDefinition?
  * Turns a resource into its pseudonymised counterpart as described by a research profile:
  * every element carrying a privacy label is redacted, anonymised or pseudonymised, elements
  * the profile forbids (`max = 0`) are removed, entries of a closed slicing that fit none of its
- * slices are removed, and extensions the profile does not declare are dropped.
+ * slices are removed, and extensions the profile does not declare are dropped. An optional element
+ * that has lost a child the profile requires is removed as a whole.
  * Contained resources are filtered like standalone ones, by the research profile for their resource type.
  *
- * Only the profile's differential is read, so the research profiles must state all of their
- * privacy rules themselves rather than inherit them.
+ * Privacy rules are read from the profile's differential only, so the research profiles must state
+ * them themselves rather than inherit them. Required elements come from the snapshot.
  */
 class PrivacyFilter(
     private val profile: StructureDefinition,
@@ -98,6 +99,16 @@ class PrivacyFilter(
         .groupBy { extensionKey(it.id.substringBeforeLast(':')) }
         .mapValues { (_, slices) -> slices.flatMap { slice -> slice.extensionUrls(profile).map { it to extensionKey(slice.id) } }.toMap() }
 
+    /**
+     * Required elements (min >= 1) below the root, deepest first, so that removing an emptied parent
+     * is seen by the check one level up. Slices and extensions are left to the rules above.
+     */
+    private val requiredElements: List<String> = profile.snapshot.element
+        .filter { it.min >= 1 && ':' !in it.id && it.id.count { c -> c == '.' } >= 2 }
+        .map { it.path }
+        .filter { path -> path.split('.').none { it in EXTENSION_PROPERTIES || it == "url" } }
+        .sortedByDescending { path -> path.count { it == '.' } }
+
     /** One filter per research profile, so that the profile of a contained type is read only once. */
     private val containedFilters = mutableMapOf<String, PrivacyFilter>()
 
@@ -115,6 +126,7 @@ class PrivacyFilter(
         val log = rules.map { it.apply(resource) }.toMutableList()
         (resource as? DomainResource)?.contained?.forEach { log += pseudonymizeContained(it) }
         removeUndeclaredExtensions(resource, profile.type)
+        log += removeElementsMissingRequiredChildren(resource)
         // HAPI also keeps the version in the resource id and writes it back as meta.versionId when encoding.
         resource.idElement = resource.idElement.toVersionless()
         return log
@@ -230,6 +242,29 @@ class PrivacyFilter(
             return Identifier().setSystem(SYSTEM_JOB_NUMBER).setValue(pseudonymize(original))
         }
     }
+
+    /**
+     * Filtering can empty an element the profile requires, e.g. an ingredient identified only by codings
+     * outside the closed slicing loses its `item`. The optional element above it is then removed as a whole,
+     * so that the resource stays valid; a required element directly on the resource is left to validation.
+     */
+    private fun removeElementsMissingRequiredChildren(resource: Resource): List<PrivacyFilterLogEntry> =
+        requiredElements.mapNotNull { path ->
+            val properties = path.split('.').drop(1).map { it.removeSuffix("[x]") }
+            val owners = properties.dropLast(1).fold(listOf<Pair<Base, Base>>(resource to resource)) { found, property ->
+                found.flatMap { (_, value) -> value.listChildrenByName(property).map { value to it } }
+            }
+            val incomplete = owners.filter { (_, owner) -> owner.listChildrenByName(properties.last()).all { it.isEmpty } }
+            if (incomplete.isEmpty()) return@mapNotNull null
+            val ownerProperty = properties[properties.size - 2]
+            incomplete.forEach { (parent, owner) -> parent.removeValue(ownerProperty, owner) }
+            val ownerPath = path.substringBeforeLast('.')
+            logger.info("Removed {} without required {}: {} value(s)", ownerPath, properties.last(), incomplete.size)
+            PrivacyFilterLogEntry(
+                PrivacyLogSeverity.INFO, null, ownerPath,
+                "removed, required ${properties.last()} is missing, ${incomplete.size} value(s)", incomplete.size,
+            )
+        }
 
     /**
      * Extensions can sit on any element, including primitives and other extensions, so the whole tree is walked.

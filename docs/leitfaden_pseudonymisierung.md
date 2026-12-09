@@ -1,6 +1,6 @@
 
 
-Version: 1.1.3 (ePA Pre-Release 3.1.0)
+Version: 1.1.4 (ePA Pre-Release 3.1.0)
 
 Veröffentlichung vom 09.12.2026
 
@@ -124,6 +124,8 @@ Falls ein P-Profil spezifiziert ist, wird es verwendet um die Ressourcen-Instanz
 Extensions, die nicht als Teil des P-Profils spezifiziert sind, müssen aus der Instanz entfernt werden. Das gilt für Extensions an allen Elementen der Instanz, nicht nur auf Ebene der Ressource, und für Teil-Extensions komplexer Extensions: diese bleiben nur erhalten, wenn das P-Profil sie als Slice der Extension deklariert.
 
 Elemente mit geschlossenem Slicing (`slicing.rules = closed`) dürfen nur Einträge enthalten, die einem nicht ausgeschlossenen Slice des P-Profils entsprechen; alle übrigen Einträge sind zu entfernen. So bleiben z. B. bei `Medication.code.coding` nur Kodierungen aus den im P-Profil genannten CodeSystems erhalten.
+
+Verliert ein Element, das laut P-Profil vorhanden sein muss (Kardinalität `min` ≥ 1), durch die Pseudonymisierung seinen gesamten Inhalt, ist das übergeordnete Element vollständig zu entfernen; ist auch dieses verpflichtend, gilt dasselbe für die nächsthöhere Ebene. So wird z. B. ein `Medication.ingredient`, dessen `itemCodeableConcept` nur ATC-Kodierungen oder Freitext enthielt, samt `strength` entfernt, und eine `MedicationRequest.substitution`, die nur `allowedCodeableConcept` enthielt, entfällt. Betrifft dies ein Pflichtelement direkt an der Ressource, darf die Ressource nicht ausgeleitet werden.
 
 Enthaltene Ressourcen (`contained`) werden wie eigenständige Instanzen behandelt: Das P-Profil einer enthaltenen Ressource wird wie oben beschrieben anhand ihres Ressourcen-Typs ermittelt; das P-Profil der umgebenden Ressource gibt es nicht vor. Auch ihr `meta` wird geleert. Enthaltene Ressourcen, für deren Ressourcen-Typ kein P-Profil existiert oder die das P-Profil der umgebenden Ressource ausschließt (`contained` mit `max = 0`), dürfen nicht ausgeleitet werden.
 

@@ -393,7 +393,7 @@ Context: ElementDefinition
 Title: "Privacy Label Extension"
 Description: "Element-Ebene-Annotation zur Deklaration der Pseudonymisierungs-Behandlung eines FHIR-Elements innerhalb eines P-Profils. Trägt einen obligationPolicy-Code (PSEUD / REDACT / ANONY aus HL7 v3) und einen optionalen dummyValue für die Anonymisierung primitiver Elemente. Erscheint ausschließlich in StructureDefinitions, niemals in Instanzdaten."
 
-* insert Meta
+* insert ProfileMetadata
 
 * extension contains
     obligationPolicy 1..1 MS and
@@ -431,8 +431,10 @@ Parent: MedicationRequest
 Title: "MedicationRequest-Profil für ePA-Forschungsdaten"
 Description: "Pseudonymisiertes Gegenstück zu EPAMedicationRequest für den ePA-Forschungsdatensatz. Übernommen werden nur die von der AG Pseudonymisierung zur Ausleitung freigegebenen Elemente, dazu subject pseudonymisiert und status als Platzhalter; alle übrigen Elemente und nicht deklarierte Extensions werden entfernt."
 
-* insert Meta
-* insert RedactMeta
+* insert ProfileMetadata
+
+* meta 0..0
+  * insert PrivacyLabelRedact
 
 * text 0..0
   * insert PrivacyLabelRedact
@@ -581,7 +583,7 @@ Id: epa-research-job-number-identifier
 Title: "Job Number Identifier für ePA-Forschungsdaten"
 Description: "Identifier-Profil zur Repräsentation der Arbeitsnummer, die im Rahmen der Pseudonymisierung KVNR-basierte Identifier (System http://fhir.de/sid/gkv/kvid-10) in ePA-Forschungsdaten ersetzt. Die Arbeitsnummer wird gemäß RKI-Pseudonymisierungskonzept generiert."
 
-* insert Meta
+* insert ProfileMetadata
 
 * system 1..1 MS
 * system = "https://gematik.de/fhir/epa-research/sid/job-number-identifier"
